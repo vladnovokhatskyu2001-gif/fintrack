@@ -741,20 +741,50 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
     <script>
-        // Динамический PWA manifest для установки на экран телефона
+        // Динамический PWA manifest с SVG-иконкой для установки на экран телефона
         (function setupManifest() {
+            const svgIcon = encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+                '<rect width="512" height="512" rx="112" fill="#2563EB"/>' +
+                '<text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="270" font-weight="700">F</text>' +
+                '</svg>'
+            );
+            const iconUrl = `data:image/svg+xml,${svgIcon}`;
+            const appleIcon = document.createElement('link');
+            appleIcon.rel = 'apple-touch-icon';
+            appleIcon.href = iconUrl;
+            document.head.appendChild(appleIcon);
+
             const manifest = {
                 name: 'FinTrack',
                 short_name: 'FinTrack',
-                start_url: '.',
+                scope: './',
+                start_url: './',
                 display: 'standalone',
                 background_color: '#09090B',
                 theme_color: '#2563EB',
-                icons: []
+                icons: [
+                    { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+                    { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
             };
             const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
             const link = document.getElementById('pwa-manifest');
             if (link) link.href = URL.createObjectURL(blob);
+
+            if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+                const swCode = `
+                    self.addEventListener('install', event => { self.skipWaiting(); });
+                    self.addEventListener('activate', event => { event.waitUntil(self.clients.claim()); });
+                    self.addEventListener('fetch', event => {
+                        if (event.request.method !== 'GET') return;
+                        event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            }
         })();
 
         const FIREBASE_CONFIG = {
@@ -778,7 +808,6 @@
         const STORAGE_KEY = 'fintrack_clean_v5_uah';
         const ACTIVE_TAB_KEY = 'fintrack_active_tab_v1';
         const AUTO_BACKUPS_KEY = 'fintrack_auto_backups_v1';
-        const AUTO_BACKUP_META_KEY = 'fintrack_auto_backup_meta_v1';
         const CLOUD_BACKUP_META_KEY = 'fintrack_cloud_backup_meta_v1';
         const CURRENCY_SYMBOLS = { USD: '$', EUR: '€', UAH: '₴' };
 
