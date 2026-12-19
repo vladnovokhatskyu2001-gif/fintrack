@@ -777,6 +777,9 @@
 
         const STORAGE_KEY = 'fintrack_clean_v5_uah';
         const ACTIVE_TAB_KEY = 'fintrack_active_tab_v1';
+        const AUTO_BACKUPS_KEY = 'fintrack_auto_backups_v1';
+        const AUTO_BACKUP_META_KEY = 'fintrack_auto_backup_meta_v1';
+        const CLOUD_BACKUP_META_KEY = 'fintrack_cloud_backup_meta_v1';
         const CURRENCY_SYMBOLS = { USD: '$', EUR: '€', UAH: '₴' };
 
         const EXPENSE_CATEGORIES = [
@@ -825,6 +828,7 @@
             updateCalculator(false);
             initFirebase();
             fetchNBURates(false);
+            runAutoBackupRoutine();
         };
 
         function loadLocalState() {
@@ -847,6 +851,7 @@
 
         function persistState() {
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            try { createAutoBackupSnapshot(false); } catch (e) {}
             if (currentUser && fbDb && !isApplyingRemote) {
                 setSyncStatus('syncing', 'Сохранение...');
                 fbDb.collection('users').doc(currentUser.uid).collection('fintrack').doc('state_v4')
@@ -878,6 +883,32 @@
             } catch (e) { setSyncStatus('local', 'Локально'); updateFirebaseSettingsUI(); }
         }
 
+        async function pushCloudBackupSnapshot(uid, manual = false) {
+            if (!fbDb || !uid) return;
+            const opsCount = (state.operations || []).length;
+            const expCount = (state.expenses || []).length;
+            if (opsCount === 0 && expCount === 0 && !manual) return;
+            const now = Date.now();
+            const dayMs = 24 * 60 * 60 * 1000;
+            try {
+                const meta = JSON.parse(localStorage.getItem(CLOUD_BACKUP_META_KEY) || '{}');
+                if (!manual && meta.uid === uid && now - (Number(meta.lastAt) || 0) < dayMs) return;
+                const docId = getTodayISO() + (manual ? '_' + now : '');
+                await fbDb.collection('users').doc(uid).collection('backups').doc(docId).set({
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    date: getTodayISO(),
+                    opsCount,
+                    expCount,
+                    currency: state.currency || 'UAH',
+                    payload: JSON.stringify(state)
+                });
+                localStorage.setItem(CLOUD_BACKUP_META_KEY, JSON.stringify({ uid, lastAt: now }));
+                if (manual) showToast('Облачный бэкап сохранён в Firebase');
+            } catch (e) {
+                if (manual) showToast('Ошибка облачного бэкапа', 'error');
+            }
+        }
+
         function subscribeCloud(uid) {
             const ref = fbDb.collection('users').doc(uid).collection('fintrack').doc('state_v4');
             unsubscribeSnapshot = ref.onSnapshot(snap => {
@@ -897,6 +928,7 @@
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                     applyTheme(); syncSettingsInputs(); syncCalculatorInputs(); renderAll(); updateCalculator(false);
                     isApplyingRemote = false;
+                    pushCloudBackupSnapshot(uid, false);
                 } else {
                     const emptyState = structuredClone(DEFAULT_STATE);
                     state = emptyState;
@@ -1457,20 +1489,34 @@
             }
         }
         function exportJSON() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `fintrack-backup-${getTodayISO()}.json`; a.click(); URL.revokeObjectURL(url); showToast('Резервная копия JSON скачана'); }
-        function importJSON(e) {
-            const file = e.target.files[0]; if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                try {
-                    const parsed = JSON.parse(ev.target.result);
-                    if (Array.isArray(parsed.operations) || Array.isArray(parsed.expenses)) {
-                        state = { ...state, ...parsed, rates: { ...state.rates, ...(parsed.rates || {}) }, goal: { ...state.goal, ...(parsed.goal || {}) }, operations: Array.isArray(parsed.operations) ? parsed.operations : [], expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [] };
-                        persistState(); applyTheme(); syncSettingsInputs(); renderAll(); showToast('Данные восстановлены');
-                    } else showToast('Неверный формат файла', 'error');
-                } catch { showToast('Ошибка чтения JSON', 'error'); }
-                e.target.value = '';
+        function getAutoBackups() {
+            try {
+                const raw = localStorage.getItem(AUTO_BACKUPS_KEY);
+                const list = raw ? JSON.parse(raw) : [];
+                return Array.isArray(list) ? list : [];
+            } catch (e) { return []; }
+        }
+        function createAutoBackupSnapshot(notify = false) {
+            const opsCount = (state.operations || []).length;
+            const expCount = (state.expenses || []).length;
+            if (opsCount === 0 && expCount === 0 && !notify) return;
+            const snapshots = getAutoBackups();
+            const snapshotPayload = JSON.stringify(state);
+            const latest = snapshots[0];
+            if (!notify && latest && latest.payload === snapshotPayload) return;
+            const entry = {
+                id: 'bk_' + Date.now(),
+                createdAt: new Date().toISOString(),
+                opsCount,
+                expCount,
+                payload: snapshotPayload
             };
-            reader.readAsText(file);
+            const next = [entry, ...snapshots].slice(0, 5);
+            localStorage.setItem(AUTO_BACKUPS_KEY, JSON.stringify(next));
+            if (notify) showToast('Авто-снимок сохранён');
+        }
+        function runAutoBackupRoutine() {
+            createAutoBackupSnapshot(false);
         }
         function openResetModal() { const m = document.getElementById('reset-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
         function closeResetModal() { const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
