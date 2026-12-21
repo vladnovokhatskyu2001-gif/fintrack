@@ -389,8 +389,8 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div class="card p-5 space-y-4">
                     <div>
-                        <h2 class="text-sm font-bold">Курсы и бюджет</h2>
-                        <p class="text-xs text-slate-500 dark:text-zinc-400">USD / EUR к UAH и месячный лимит</p>
+                        <h2 class="text-sm font-bold">Курсы валют</h2>
+                        <p class="text-xs text-slate-500 dark:text-zinc-400">USD / EUR к UAH (обновляются автоматически)</p>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
@@ -1324,9 +1324,11 @@
                 const kind = ['expense','deposit','income'].includes(it.kind) ? it.kind : 'expense';
                 const dup = kind==='expense' ? isDuplicateRecord(state.expenses, it, true) : isDuplicateRecord(state.operations, it, false);
                 const title = String(it.title||'Операция').slice(0,80);
+                const rawKey = title.toLowerCase().replace(/[^a-zа-яёіїєґ0-9]+/gi, ' ').trim();
+                const learnedCat = state.categoryRules?.[rawKey];
                 const aiCat = validCats.has(it.category) ? it.category : '';
                 const guessedCat = guessExpenseCategory(title);
-                const category = aiCat && !(aiCat === 'other' && guessedCat !== 'other') ? aiCat : guessedCat;
+                const category = learnedCat || (aiCat && !(aiCat === 'other' && guessedCat !== 'other') ? aiCat : guessedCat);
                 return { selected: !dup, dup, kind, title, amount: Number(it.amount)||0, currency: ['UAH','USD','EUR'].includes(it.currency)?it.currency:'UAH', date: normalizeDateISO(it.date), category };
             });
             document.getElementById('import-review-subtitle').textContent = `${sourceLabel} · Строк: ${pendingReviewItems.length}`;
@@ -1337,9 +1339,9 @@
         function toggleAllReviewItems(ch) { pendingReviewItems.forEach(x=>x.selected=ch); renderImportReviewList(); }
         function renderImportReviewList() {
             const wrap = document.getElementById('import-review-list');
-            const catOpts = EXPENSE_CATEGORIES.map(c=>`<option value="${c.id}">${c.label}</option>`).join('');
-            wrap.innerHTML = pendingReviewItems.map((it, idx) =>
-                `<div class="py-2 flex items-center gap-2.5 text-xs ${it.dup?'opacity-70':''}">
+            wrap.innerHTML = pendingReviewItems.map((it, idx) => {
+                const catOpts = EXPENSE_CATEGORIES.map(c=>`<option value="${c.id}" ${c.id===it.category?'selected':''}>${c.label}</option>`).join('');
+                return `<div class="py-2 flex items-center gap-2.5 text-xs ${it.dup?'opacity-70':''}">
                     <input type="checkbox" ${it.selected?'checked':''} onchange="pendingReviewItems[${idx}].selected=this.checked;updateReviewSum()" class="w-4 h-4 rounded accent-brand">
                     <div class="min-w-0 flex-1">
                         <div class="font-medium truncate">${escapeHtml(it.title)} ${it.dup?'<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">дубль</span>':''}</div>
@@ -1348,11 +1350,12 @@
                     <select onchange="pendingReviewItems[${idx}].kind=this.value;renderImportReviewList()" class="input-field px-2 py-1 text-xs">
                         <option value="expense" ${it.kind==='expense'?'selected':''}>Трата</option>
                         <option value="deposit" ${it.kind==='deposit'?'selected':''}>Пополнение</option>
-                    <select onchange="pendingReviewItems[${idx}].category=this.value;if(this.value!=='other')learnCategoryRule(pendingReviewItems[${idx}].title,this.value);saveState()" class="input-field px-2 py-1 text-xs ${it.kind!=='expense'?'opacity-40 pointer-events-none':''}">
-                        ${catOpts.replace(`value="${it.category}"`,`value="${it.category}" selected`)}
                     </select>
-                </div>`
-            ).join('');
+                    <select onchange="pendingReviewItems[${idx}].category=this.value;if(this.value!=='other')learnCategoryRule(pendingReviewItems[${idx}].title,this.value);saveState()" class="input-field px-2 py-1 text-xs ${it.kind!=='expense'?'opacity-40 pointer-events-none':''}">
+                        ${catOpts}
+                    </select>
+                </div>`;
+            }).join('');
             updateReviewSum();
         }
         function updateReviewSum() {
@@ -1395,7 +1398,7 @@
             if (btn) btn.disabled = true;
             st.classList.remove('hidden'); st.textContent = 'Сжимаем и распознаём...';
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 16000);
+            const timeoutId = setTimeout(() => controller.abort(), 30000);
             try {
                 const { mimeType, base64Data } = await prepareReceiptImage(file);
                 const imgHash = await computeImageHash(base64Data);
@@ -1416,12 +1419,20 @@
                     })
                 });
                 const rawText = await r.text();
-                if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                const data = JSON.parse(rawText);
-                const txt = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/gi,'').trim();
-                const parsed = JSON.parse(txt);
+                let data = null;
+                try { data = JSON.parse(rawText); } catch (_) { data = null; }
+                if (!r.ok) {
+                    const diag = r.headers.get('X-Gemini-Diag');
+                    const apiErr = data?.error || (rawText ? rawText.slice(0, 140) : '') || `HTTP ${r.status}`;
+                    throw new Error(`HTTP ${r.status}${diag ? ` [${diag}]` : ''}: ${apiErr}`);
+                }
+                const txt = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '')
+                    .replace(/```json|```/gi,'')
+                    .trim();
+                const jsonMatch = txt.match(/\{[\s\S]*\}/);
+                const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : txt);
                 const items = Array.isArray(parsed?.items) ? parsed.items : (parsed?.amount ? [parsed] : []);
-                if (!items.length) throw new Error('Пусто');
+                if (!items.length) throw new Error('Не удалось найти позиции на чеке');
                 if (imgHash) {
                     saveOcrCacheEntry(imgHash, items);
                     saveState();
@@ -1430,7 +1441,7 @@
                 st.textContent = `Распознано: ${items.length}${usedModel ? ` (${usedModel})` : ''}`;
                 openImportReviewModal(items, file.name);
             } catch (err) {
-                const msg = err?.name === 'AbortError' ? 'Таймаут 16 сек — попробуйте ещё раз' : (err?.message || err);
+                const msg = err?.name === 'AbortError' ? 'Таймаут 30 сек — попробуйте ещё раз' : (err?.message || err);
                 st.textContent = 'Ошибка: ' + msg;
             } finally {
                 clearTimeout(timeoutId);
@@ -1503,6 +1514,8 @@
                         ...state, ...p,
                         rates: { ...state.rates, ...(p.rates || {}) },
                         goal: { ...state.goal, ...(p.goal || {}) },
+                        categoryRules: { ...(state.categoryRules || {}), ...(p.categoryRules || {}) },
+                        ocrCache: { ...(state.ocrCache || {}), ...(p.ocrCache || {}) },
                         monthlyArchives: p.monthlyArchives || {},
                         expenseTemplates: Array.isArray(p.expenseTemplates) && p.expenseTemplates.length ? p.expenseTemplates : state.expenseTemplates,
                         operations: Array.isArray(p.operations) ? p.operations : [],
@@ -1516,20 +1529,12 @@
         function syncSettingsInputs() {
             const usd = document.getElementById('rate-usd');
             const eur = document.getElementById('rate-eur');
-            const bud = document.getElementById('settings-monthly-budget');
             if (usd) usd.value = state.rates.USD;
             if (eur) eur.value = state.rates.EUR;
-            if (bud) bud.value = state.monthlyBudget || 0;
         }
         function openResetModal() { document.getElementById('reset-modal')?.classList.replace('hidden','flex'); }
         function closeResetModal() { document.getElementById('reset-modal')?.classList.replace('flex','hidden'); }
         function confirmReset() { state.operations=[]; state.expenses=[]; saveState(); closeResetModal(); renderAll(); showToast('Очищено'); }
-        function saveExchangeRates() {
-            state.rates.USD = parseFloat(document.getElementById('rate-usd').value) || 41.5;
-            state.rates.EUR = parseFloat(document.getElementById('rate-eur').value) || 45.0;
-            state.monthlyBudget = Math.max(0, parseFloat(document.getElementById('settings-monthly-budget').value) || 0);
-            saveState(); renderAll(); showToast('Сохранено');
-        }
         async function fetchNBURates(manual = false, force = false) {
             const lastUpdated = Number(state.rates?.updatedAt || 0);
             if (!force && !manual && lastUpdated && (Date.now() - lastUpdated) < NBU_REFRESH_MS) {
