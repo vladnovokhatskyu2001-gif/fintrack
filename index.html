@@ -1439,8 +1439,7 @@
                     saveOcrCacheEntry(imgHash, items);
                     saveState();
                 }
-                const usedModel = r.headers.get('X-Gemini-Model');
-                st.textContent = `Распознано: ${items.length}${usedModel ? ` (${usedModel})` : ''}`;
+                st.textContent = `Распознано: ${items.length}`;
                 openImportReviewModal(items, file.name);
             } catch (err) {
                 const msg = err?.name === 'AbortError' ? 'Таймаут 30 сек — попробуйте ещё раз' : (err?.message || err);
