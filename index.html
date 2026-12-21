@@ -109,7 +109,7 @@
 
             <!-- Горизонтальная навигация (Desktop) -->
             <nav class="hidden md:flex items-center gap-1">
-                <button onclick="switchTab('overview')" data-tab="overview" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Обзор</button>
+                <button onclick="switchTab('overview')" data-tab="overview" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Главная</button>
                 <button onclick="switchTab('expenses')" data-tab="expenses" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Траты</button>
                 <button onclick="switchTab('operations')" data-tab="operations" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Операции</button>
                 <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">Настройки</button>
@@ -411,7 +411,7 @@
                     </div>
                     <div class="lg:col-span-2">
                         <label class="block text-xs font-medium text-slate-500 dark:text-zinc-400 mb-1">Дата</label>
-                        <input type="date" id="exp-date" required class="input-field w-full px-3 py-2 text-sm">
+                        <input type="date" id="exp-date" required class="input-field w-full min-w-0 max-w-full px-3 py-2 text-sm appearance-none">
                     </div>
                     <div class="lg:col-span-2">
                         <button type="submit" class="w-full py-2 px-4 rounded-[10px] bg-expense hover:bg-red-600 text-white text-sm font-semibold transition flex items-center justify-center gap-1.5">
@@ -611,7 +611,7 @@
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-white/95 dark:bg-[#111114]/95 backdrop-blur border-t border-slate-200 dark:border-zinc-800 flex items-center justify-around px-1">
         <button onclick="switchTab('overview')" data-tab="overview" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium">
             <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-            <span>Обзор</span>
+            <span>Главная</span>
         </button>
         <button onclick="switchTab('expenses')" data-tab="expenses" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 text-[10px] font-medium">
             <i data-lucide="shopping-bag" class="w-5 h-5"></i>
@@ -647,7 +647,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-500 dark:text-zinc-400 mb-1">Дата</label>
-                        <input type="date" id="op-date" required class="input-field w-full px-3 py-2 text-sm">
+                        <input type="date" id="op-date" required class="input-field w-full min-w-0 max-w-full px-3 py-2 text-sm appearance-none">
                     </div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
@@ -1307,10 +1307,6 @@
         function getSavedTab() {
             const hashTab = (window.location.hash || '').replace('#', '');
             if (TABS.includes(hashTab)) return hashTab;
-            try {
-                const stored = localStorage.getItem(ACTIVE_TAB_KEY);
-                if (TABS.includes(stored)) return stored;
-            } catch (e) {}
             return 'overview';
         }
         function switchTab(tab, persist = true) {
@@ -1653,12 +1649,14 @@
                 const base64Data = await fileToBase64(file);
                 const mimeType = file.type || 'image/jpeg';
                 const prompt = [
-                    'Извлеки данные о покупке из чека или скриншота банковской транзакции (Monobank, Privat24 и т.п.).',
-                    'Верни ТОЛЬКО валидный JSON без markdown с полями:',
-                    '{"title":"короткое название магазина/покупки","amount":123.45,"currency":"UAH|USD|EUR","date":"YYYY-MM-DD","category":"groceries|cafe|transport|housing|shopping|subscriptions|health|fun|other"}',
+                    'Проанализируй чек или скриншот банковской выписки/транзакций (Monobank, Privat24 и т.п.).',
+                    'Извлеки ВСЕ видимые траты и операции (не одну, а каждую строку, которую видно на изображении).',
+                    'Верни ТОЛЬКО валидный JSON без markdown в формате:',
+                    '{"items":[{"kind":"expense|deposit|income","title":"короткое название","amount":123.45,"currency":"UAH|USD|EUR","date":"YYYY-MM-DD","category":"groceries|cafe|transport|housing|shopping|subscriptions|health|fun|other"}]}',
+                    'Правила: списания/покупки это kind="expense", пополнения/переводы себе это kind="deposit", кэшбэк/зарплата/доходы/проценты это kind="income".',
                     'Если дата не видна, верни ' + getTodayISO() + '.',
                     'Если валюта не указана, верни "UAH".',
-                    'amount должен быть числом (итоговая сумма списания).'
+                    'amount всегда положительное число.'
                 ].join(' ');
 
                 const res = await fetch(RECEIPT_PROXY_URL, {
@@ -1680,21 +1678,67 @@
                 }
                 const cleaned = rawText.replace(/```json|```/gi, '').trim();
                 const parsed = JSON.parse(cleaned);
+                const items = Array.isArray(parsed?.items) ? parsed.items : (parsed && parsed.amount ? [parsed] : []);
+                if (!items.length) {
+                    throw new Error('Не удалось найти операции на изображении');
+                }
 
-                const titleEl = document.getElementById('exp-title');
-                const amountEl = document.getElementById('exp-amount');
-                const curEl = document.getElementById('exp-currency');
-                const catEl = document.getElementById('exp-category');
-                const dateEl = document.getElementById('exp-date');
+                // Если найдена 1 трата — подставляем в форму для быстрой проверки
+                if (items.length === 1 && (items[0].kind || 'expense') === 'expense') {
+                    const one = items[0];
+                    const titleEl = document.getElementById('exp-title');
+                    const amountEl = document.getElementById('exp-amount');
+                    const curEl = document.getElementById('exp-currency');
+                    const catEl = document.getElementById('exp-category');
+                    const dateEl = document.getElementById('exp-date');
 
-                if (titleEl && parsed.title) titleEl.value = String(parsed.title).slice(0, 80);
-                if (amountEl && Number(parsed.amount) > 0) amountEl.value = String(Number(parsed.amount).toFixed(2));
-                if (curEl && ['UAH', 'USD', 'EUR'].includes(parsed.currency)) curEl.value = parsed.currency;
-                if (catEl && EXPENSE_CATEGORIES.some(c => c.id === parsed.category)) catEl.value = parsed.category;
-                if (dateEl && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date || '')) dateEl.value = parsed.date;
+                    if (titleEl && one.title) titleEl.value = String(one.title).slice(0, 80);
+                    if (amountEl && Number(one.amount) > 0) amountEl.value = String(Number(one.amount).toFixed(2));
+                    if (curEl && ['UAH', 'USD', 'EUR'].includes(one.currency)) curEl.value = one.currency;
+                    if (catEl && EXPENSE_CATEGORIES.some(c => c.id === one.category)) catEl.value = one.category;
+                    if (dateEl && /^\d{4}-\d{2}-\d{2}$/.test(one.date || '')) dateEl.value = one.date;
 
-                setReceiptStatus('Готово! Проверьте поля ниже и нажмите «Добавить трату».');
-                showToast('Чек распознан');
+                    setReceiptStatus('Готово! Проверьте поля ниже и нажмите «Добавить трату».');
+                    showToast('Чек распознан');
+                } else {
+                    // Если на скриншоте несколько трат/операций — добавляем сразу все
+                    let addedExp = 0, addedOps = 0;
+                    items.forEach(item => {
+                        const amount = Number(item.amount);
+                        if (!amount || amount <= 0) return;
+                        const currency = ['UAH', 'USD', 'EUR'].includes(item.currency) ? item.currency : 'UAH';
+                        const date = /^\d{4}-\d{2}-\d{2}$/.test(item.date || '') ? item.date : getTodayISO();
+                        const title = String(item.title || 'Операция').slice(0, 80);
+                        const kind = item.kind || 'expense';
+
+                        if (kind === 'deposit' || kind === 'income') {
+                            state.operations.push({
+                                id: 'op_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                                type: kind,
+                                date,
+                                amount,
+                                currency,
+                                note: title
+                            });
+                            addedOps++;
+                        } else {
+                            const category = EXPENSE_CATEGORIES.some(c => c.id === item.category) ? item.category : 'other';
+                            state.expenses.push({
+                                id: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                                title,
+                                amount,
+                                currency,
+                                category,
+                                date
+                            });
+                            addedExp++;
+                        }
+                    });
+                    persistState();
+                    renderAll();
+                    setReceiptStatus(`Готово! Добавлено трат: ${addedExp}, операций: ${addedOps}.`);
+                    showToast(`Добавлено: ${addedExp + addedOps} записей`);
+                }
             } catch (err) {
                 const msg = err?.message || String(err);
                 setReceiptStatus(`Ошибка: ${msg}`, true);
