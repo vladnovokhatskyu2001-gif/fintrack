@@ -1647,9 +1647,18 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ mimeType, base64Data, prompt })
                 });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const data = await res.json();
+                const rawBody = await res.text();
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}: ${rawBody.slice(0, 180)}`);
+                }
+                const data = JSON.parse(rawBody);
+                if (data?.error) {
+                    throw new Error(data.error.message || JSON.stringify(data.error));
+                }
                 const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (!rawText) {
+                    throw new Error('Пустой ответ от Gemini');
+                }
                 const cleaned = rawText.replace(/```json|```/gi, '').trim();
                 const parsed = JSON.parse(cleaned);
 
@@ -1668,7 +1677,8 @@
                 setReceiptStatus('Готово! Проверьте поля ниже и нажмите «Добавить трату».');
                 showToast('Чек распознан');
             } catch (err) {
-                setReceiptStatus('Не удалось распознать изображение. Проверьте API-ключ и попробуйте более чёткое фото.', true);
+                const msg = err?.message || String(err);
+                setReceiptStatus(`Ошибка: ${msg}`, true);
                 showToast('Ошибка распознавания чека', 'error');
             } finally {
                 if (btn) btn.disabled = false;
