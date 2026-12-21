@@ -132,8 +132,9 @@
 
                 <!-- Кнопка аккаунта / входа -->
                 <button id="header-auth-btn" onclick="openAuthModal('login')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand hover:bg-blue-700 text-white text-xs font-semibold transition">
-                    <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-                    <span id="header-auth-label">Войти</span>
+                    <span id="header-auth-avatar" class="hidden w-5 h-5 rounded-full bg-brand/15 text-brand items-center justify-center text-[10px] font-bold uppercase shrink-0"></span>
+                    <i id="header-auth-icon" data-lucide="log-in" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span id="header-auth-label" class="max-w-[110px] truncate">Войти</span>
                 </button>
             </div>
         </div>
@@ -379,7 +380,7 @@
                         <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Быстро записать трату</h2>
                     </div>
                     <div class="flex items-center gap-2">
-                        <input type="file" id="receipt-file-input" accept="image/*" capture="environment" onchange="handleReceiptUpload(event)" class="hidden">
+                        <input type="file" id="receipt-file-input" accept="image/*" onchange="handleReceiptUpload(event)" class="hidden">
                         <button type="button" onclick="triggerReceiptScan()" id="btn-scan-receipt" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-brand text-xs font-semibold transition">
                             <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
                             <span>Сканировать чек / скрин</span>
@@ -1002,15 +1003,33 @@
             const banner = document.getElementById('auth-banner');
             const headerBtn = document.getElementById('header-auth-btn');
             const headerLbl = document.getElementById('header-auth-label');
+            const headerAvatar = document.getElementById('header-auth-avatar');
+            const headerIcon = document.getElementById('header-auth-icon');
             const dismissed = sessionStorage.getItem('fintrack_auth_banner_dismissed') === '1';
 
             if (banner) banner.classList.toggle('hidden', !IS_FIREBASE_CONFIGURED || Boolean(currentUser) || dismissed);
             if (headerBtn && headerLbl) {
                 headerBtn.classList.toggle('hidden', !IS_FIREBASE_CONFIGURED);
                 if (currentUser) {
-                    headerLbl.textContent = currentUser.email.split('@')[0];
+                    const shortName = currentUser.email.split('@')[0];
+                    headerBtn.className = 'hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200 dark:border-zinc-800 text-slate-800 dark:text-zinc-200 text-xs font-medium transition';
+                    headerBtn.title = currentUser.email;
+                    if (headerAvatar) {
+                        headerAvatar.textContent = shortName.slice(0, 1).toUpperCase();
+                        headerAvatar.classList.remove('hidden');
+                        headerAvatar.classList.add('flex');
+                    }
+                    if (headerIcon) headerIcon.classList.add('hidden');
+                    headerLbl.textContent = shortName;
                     headerBtn.onclick = () => switchTab('settings');
                 } else {
+                    headerBtn.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand hover:bg-blue-700 text-white text-xs font-semibold transition';
+                    headerBtn.title = 'Войти в аккаунт';
+                    if (headerAvatar) {
+                        headerAvatar.classList.add('hidden');
+                        headerAvatar.classList.remove('flex');
+                    }
+                    if (headerIcon) headerIcon.classList.remove('hidden');
                     headerLbl.textContent = 'Войти';
                     headerBtn.onclick = () => openAuthModal('login');
                 }
