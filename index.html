@@ -1341,19 +1341,21 @@
             const wrap = document.getElementById('import-review-list');
             wrap.innerHTML = pendingReviewItems.map((it, idx) => {
                 const catOpts = EXPENSE_CATEGORIES.map(c=>`<option value="${c.id}" ${c.id===it.category?'selected':''}>${c.label}</option>`).join('');
-                return `<div class="py-2 flex items-center gap-2.5 text-xs ${it.dup?'opacity-70':''}">
-                    <input type="checkbox" ${it.selected?'checked':''} onchange="pendingReviewItems[${idx}].selected=this.checked;updateReviewSum()" class="w-4 h-4 rounded accent-brand">
-                    <div class="min-w-0 flex-1">
-                        <div class="font-medium truncate">${escapeHtml(it.title)} ${it.dup?'<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">дубль</span>':''}</div>
-                        <div class="text-[11px] text-slate-500 tabular-nums">${formatDate(it.date)} · ${formatMoney(it.amount, it.currency)}</div>
+                return `<div class="py-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-xs ${it.dup?'opacity-70':''}">
+                    <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+                        <input type="checkbox" ${it.selected?'checked':''} onchange="pendingReviewItems[${idx}].selected=this.checked;updateReviewSum()" class="w-4 h-4 mt-0.5 sm:mt-0 rounded accent-brand shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-medium text-slate-900 dark:text-zinc-100 truncate">${escapeHtml(it.title)} ${it.dup?'<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">дубль</span>':''}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums mt-0.5">${formatDate(it.date)} · <span class="font-semibold text-slate-700 dark:text-zinc-200">${formatMoney(it.amount, it.currency)}</span></div>
+                        </div>
                     </div>
-                    <select onchange="pendingReviewItems[${idx}].kind=this.value;renderImportReviewList()" class="input-field px-2 py-1 text-xs">
-                        <option value="expense" ${it.kind==='expense'?'selected':''}>Трата</option>
-                        <option value="deposit" ${it.kind==='deposit'?'selected':''}>Пополнение</option>
-                    </select>
-                    <select onchange="pendingReviewItems[${idx}].category=this.value;if(this.value!=='other')learnCategoryRule(pendingReviewItems[${idx}].title,this.value);saveState()" class="input-field px-2 py-1 text-xs ${it.kind!=='expense'?'opacity-40 pointer-events-none':''}">
-                        ${catOpts}
-                    </select>
+                    <div class="flex items-center gap-2 pl-6 sm:pl-0 shrink-0">
+                        <select onchange="pendingReviewItems[${idx}].kind=this.value;renderImportReviewList()" class="input-field px-2.5 py-1.5 text-xs shrink-0">
+                            <option value="expense" ${it.kind==='expense'?'selected':''}>Трата</option>
+                            <option value="deposit" ${it.kind==='deposit'?'selected':''}>Пополнение</option>
+                        </select>
+                        <select onchange="pendingReviewItems[${idx}].category=this.value;if(this.value!=='other')learnCategoryRule(pendingReviewItems[${idx}].title,this.value);saveState()" class="input-field px-2.5 py-1.5 text-xs shrink-0 min-w-[125px] ${it.kind!=='expense'?'opacity-40 pointer-events-none':''}">${catOpts}</select>
+                    </div>
                 </div>`;
             }).join('');
             updateReviewSum();
