@@ -130,6 +130,12 @@
                     <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
                 </button>
 
+                <!-- Переключатель скрытия сумм (глазик) -->
+                <button id="btn-privacy-toggle" onclick="togglePrivacyMode()" title="Скрыть/показать суммы" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition">
+                    <i id="privacy-icon-eye" data-lucide="eye" class="w-4 h-4"></i>
+                    <i id="privacy-icon-eye-off" data-lucide="eye-off" class="w-4 h-4 hidden"></i>
+                </button>
+
                 <!-- Кнопка аккаунта / входа -->
                 <button id="header-auth-btn" onclick="openAuthModal('login')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand hover:bg-blue-700 text-white text-xs font-semibold transition">
                     <span id="header-auth-avatar" class="hidden w-5 h-5 rounded-full bg-brand/15 text-brand items-center justify-center text-[10px] font-bold uppercase shrink-0"></span>
@@ -412,7 +418,7 @@
             </div>
 
             <div class="card p-5">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-2">
                         <span class="w-6 h-6 rounded-md bg-red-50 dark:bg-red-500/10 text-expense flex items-center justify-center">
                             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -432,11 +438,21 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- Шаблоны в 1 клик -->
+                <div class="mb-3.5 flex flex-wrap items-center gap-1.5">
+                    <div id="expense-templates-bar" class="flex flex-wrap items-center gap-1.5"></div>
+                    <button type="button" onclick="saveCurrentExpenseAsTemplate()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-dashed border-slate-300 dark:border-zinc-700 text-[11px] font-medium text-slate-600 dark:text-zinc-300 hover:border-brand hover:text-brand transition">
+                        <i data-lucide="bookmark-plus" class="w-3 h-3"></i>
+                        <span>В шаблон</span>
+                    </button>
+                </div>
+
                 <div id="receipt-status" class="hidden mb-3 px-3 py-2 rounded-lg text-xs font-medium bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300"></div>
                 <form id="expense-form" onsubmit="handleAddExpense(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
                     <div class="lg:col-span-3">
                         <label class="block text-xs font-medium text-slate-500 dark:text-zinc-400 mb-1">На что потратил</label>
-                        <input type="text" id="exp-title" required placeholder="Например: Кофе, АТБ, Такси" class="input-field w-full px-3 py-2 text-sm">
+                        <input type="text" id="exp-title" required oninput="handleExpenseTitleInput()" placeholder="Например: Кофе, АТБ, Такси" class="input-field w-full px-3 py-2 text-sm">
                     </div>
                     <div class="lg:col-span-2">
                         <label class="block text-xs font-medium text-slate-500 dark:text-zinc-400 mb-1">Сумма</label>
@@ -452,7 +468,7 @@
                     </div>
                     <div class="lg:col-span-2">
                         <label class="block text-xs font-medium text-slate-500 dark:text-zinc-400 mb-1">Категория</label>
-                        <select id="exp-category" class="input-field w-full px-2.5 py-2 text-sm"></select>
+                        <select id="exp-category" onchange="markCategoryManual()" class="input-field w-full px-2.5 py-2 text-sm"></select>
                     </div>
                     <div class="lg:col-span-2">
                         <label class="block text-xs font-medium text-slate-500 dark:text-zinc-400 mb-1">Дата</label>
@@ -542,7 +558,7 @@
                                 <th class="py-2.5 px-2 font-semibold">Тип</th>
                                 <th class="py-2.5 px-2 font-semibold">Описание / Категория</th>
                                 <th class="py-2.5 px-2 font-semibold text-right">Сумма</th>
-                                <th class="py-2.5 px-2 font-semibold text-right w-20">Действия</th>
+                                <th class="py-2.5 px-2 font-semibold text-right w-24">Действия</th>
                             </tr>
                         </thead>
                         <tbody id="ops-table-body" class="divide-y divide-slate-100 dark:divide-zinc-800/70 text-sm"></tbody>
@@ -673,6 +689,30 @@
     </nav>
 
     <!-- МОДАЛЬНЫЕ ОКНА -->
+    <div id="import-review-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div class="card max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl animate-fade overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Проверка выписки перед сохранением</h3>
+                    <p id="import-review-subtitle" class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5"></p>
+                </div>
+                <button onclick="closeImportReviewModal()" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="px-5 py-2.5 bg-slate-50 dark:bg-zinc-900/70 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs">
+                <label class="inline-flex items-center gap-2 font-medium text-slate-700 dark:text-zinc-300 cursor-pointer">
+                    <input type="checkbox" id="import-select-all" checked onchange="toggleAllReviewItems(this.checked)" class="w-4 h-4 rounded accent-brand">
+                    <span>Выбрать все</span>
+                </label>
+                <span id="import-selected-summary" class="font-semibold text-slate-600 dark:text-zinc-400 tabular-nums"></span>
+            </div>
+            <div id="import-review-list" class="p-4 overflow-y-auto divide-y divide-slate-100 dark:divide-zinc-800/80 space-y-1"></div>
+            <div class="px-5 py-3.5 border-t border-slate-200 dark:border-zinc-800 flex items-center justify-end gap-2 bg-white dark:bg-[#111114]">
+                <button type="button" onclick="closeImportReviewModal()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-semibold">Отмена</button>
+                <button type="button" onclick="confirmImportReviewItems()" class="px-4 py-2 rounded-lg bg-brand hover:bg-blue-700 text-white text-xs font-semibold">Сохранить выбранные</button>
+            </div>
+        </div>
+    </div>
+
     <div id="op-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
         <div class="card max-w-md w-full p-5 shadow-xl animate-fade">
             <div class="flex items-center justify-between mb-4">
@@ -880,6 +920,12 @@
         const CURRENCY_SYMBOLS = { USD: '$', EUR: '€', UAH: '₴' };
         const MONTH_NAMES = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 
+        const DEFAULT_TEMPLATES = [
+            { id: 'tpl_coffee', title: 'Кофе', amount: 80, currency: 'UAH', category: 'cafe' },
+            { id: 'tpl_transit', title: 'Проезд', amount: 20, currency: 'UAH', category: 'transport' },
+            { id: 'tpl_lunch', title: 'Обед', amount: 220, currency: 'UAH', category: 'cafe' }
+        ];
+
         const EXPENSE_CATEGORIES = [
             { id: 'groceries',     label: 'Продукты',             icon: 'shopping-cart', color: '#10B981' },
             { id: 'cafe',          label: 'Кафе и еда',           icon: 'utensils',      color: '#F59E0B' },
@@ -909,23 +955,29 @@
             chartCurrency: 'USD',
             calcCurrency: 'UAH',
             theme: 'light',
+            privacyMode: false,
             lastOpenedMonth: getMonthPrefix(),
             monthlyArchives: {},
             dismissedMonthlyBannerFor: '',
             rates: { USD: 41.5, EUR: 45.0, UAH: 1 },
             goal: { title: 'Подушка безопасности', target: 400000, currency: 'UAH', linked: true, manualAmount: 0 },
             calculator: { initial: 100000, monthly: 8000, rate: 16, months: 24, freq: 12 },
+            expenseTemplates: structuredClone(DEFAULT_TEMPLATES),
             operations: [],
             expenses: []
         };
 
         let state = structuredClone(DEFAULT_STATE);
         let overviewChart = null, expensesChart = null, calcChart = null;
+        let isCategoryManual = false;
+        let pendingReviewItems = [];
 
         window.onload = function () {
             loadLocalState();
             applyTheme();
+            updatePrivacyButtonUI();
             initExpenseSelects();
+            renderExpenseTemplates();
             const expDateEl = document.getElementById('exp-date');
             if (expDateEl) expDateEl.value = getTodayISO();
             syncSettingsInputs();
@@ -951,6 +1003,7 @@
                         goal: { ...DEFAULT_STATE.goal, ...(parsed.goal || {}) },
                         calculator: { ...DEFAULT_STATE.calculator, ...(parsed.calculator || {}) },
                         monthlyArchives: parsed.monthlyArchives && typeof parsed.monthlyArchives === 'object' ? parsed.monthlyArchives : {},
+                        expenseTemplates: Array.isArray(parsed.expenseTemplates) && parsed.expenseTemplates.length ? parsed.expenseTemplates : structuredClone(DEFAULT_TEMPLATES),
                         operations: Array.isArray(parsed.operations) ? parsed.operations : [],
                         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
                     };
@@ -1091,6 +1144,116 @@
             }
         }
 
+        function renderExpenseTemplates() {
+            const bar = document.getElementById('expense-templates-bar');
+            if (!bar) return;
+            const list = Array.isArray(state.expenseTemplates) ? state.expenseTemplates : DEFAULT_TEMPLATES;
+            bar.innerHTML = list.map(tpl => {
+                const sym = CURRENCY_SYMBOLS[tpl.currency || 'UAH'] || '₴';
+                return `<div class="inline-flex items-center rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-slate-200/80 dark:border-zinc-800 overflow-hidden transition">
+                    <button type="button" onclick="applyExpenseTemplate('${tpl.id}')" class="px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-zinc-200 tabular-nums">
+                        ${escapeHtml(tpl.title)} ${Number(tpl.amount)} ${sym}
+                    </button>
+                    <button type="button" onclick="deleteExpenseTemplate('${tpl.id}')" title="Удалить шаблон" class="px-1.5 py-1 text-slate-400 hover:text-expense transition">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>`;
+            }).join('');
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+        }
+
+        function applyExpenseTemplate(id) {
+            const tpl = (state.expenseTemplates || []).find(t => t.id === id);
+            if (!tpl) return;
+            const titleEl = document.getElementById('exp-title');
+            const amtEl = document.getElementById('exp-amount');
+            const curEl = document.getElementById('exp-currency');
+            const catEl = document.getElementById('exp-category');
+            const dateEl = document.getElementById('exp-date');
+            if (titleEl) titleEl.value = tpl.title;
+            if (amtEl) amtEl.value = String(tpl.amount);
+            if (curEl) curEl.value = tpl.currency || state.currency;
+            if (catEl) catEl.value = tpl.category || 'other';
+            if (dateEl && !dateEl.value) dateEl.value = getTodayISO();
+            isCategoryManual = true;
+            if (amtEl) amtEl.focus();
+        }
+
+        function saveCurrentExpenseAsTemplate() {
+            const title = (document.getElementById('exp-title')?.value || '').trim();
+            const amount = parseFloat(document.getElementById('exp-amount')?.value || '0');
+            const currency = document.getElementById('exp-currency')?.value || state.currency;
+            const category = document.getElementById('exp-category')?.value || 'other';
+            if (!title || !amount || amount <= 0) {
+                showToast('Сначала укажите название и сумму траты', 'error');
+                return;
+            }
+            if (!Array.isArray(state.expenseTemplates)) state.expenseTemplates = [];
+            state.expenseTemplates.push({
+                id: 'tpl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                title: title.slice(0, 24),
+                amount,
+                currency,
+                category
+            });
+            state.expenseTemplates = state.expenseTemplates.slice(-10);
+            persistState();
+            renderExpenseTemplates();
+            showToast('Шаблон сохранён');
+        }
+
+        function deleteExpenseTemplate(id) {
+            state.expenseTemplates = (state.expenseTemplates || []).filter(t => t.id !== id);
+            persistState();
+            renderExpenseTemplates();
+        }
+
+        function markCategoryManual() {
+            isCategoryManual = true;
+        }
+
+        function handleExpenseTitleInput() {
+            if (isCategoryManual) return;
+            const title = document.getElementById('exp-title')?.value || '';
+            const guessed = guessExpenseCategory(title);
+            const catEl = document.getElementById('exp-category');
+            if (catEl && guessed !== 'other') {
+                catEl.value = guessed;
+            }
+        }
+
+        function repeatExpense(id) {
+            const ex = state.expenses.find(e => e.id === id);
+            if (!ex) return;
+            state.expenses.push({
+                id: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                title: ex.title,
+                amount: ex.amount,
+                currency: ex.currency || state.currency,
+                category: ex.category || 'other',
+                date: getTodayISO()
+            });
+            persistState();
+            renderAll();
+            showToast('Трата повторена на сегодня');
+        }
+
+        function repeatOperation(id) {
+            const op = state.operations.find(o => o.id === id);
+            if (!op) return;
+            state.operations.push({
+                id: 'op_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type: op.type,
+                date: getTodayISO(),
+                amount: op.amount,
+                currency: op.currency || state.currency,
+                note: op.note || ''
+            });
+            persistState();
+            renderAll();
+            showToast('Операция повторена на сегодня');
+        }
+
         function initFirebase() {
             if (!IS_FIREBASE_CONFIGURED || typeof firebase === 'undefined') {
                 setSyncStatus('local', 'Локально');
@@ -1155,6 +1318,7 @@
                         lastOpenedMonth: data.lastOpenedMonth || state.lastOpenedMonth,
                         dismissedMonthlyBannerFor: data.dismissedMonthlyBannerFor || '',
                         monthlyArchives: { ...(state.monthlyArchives || {}), ...(data.monthlyArchives || {}) },
+                        expenseTemplates: Array.isArray(data.expenseTemplates) && data.expenseTemplates.length ? data.expenseTemplates : state.expenseTemplates,
                         rates: { ...state.rates, ...(data.rates || {}) },
                         goal: { ...state.goal, ...(data.goal || {}) },
                         calculator: { ...state.calculator, ...(data.calculator || {}) },
@@ -1163,14 +1327,14 @@
                     };
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                     checkMonthRollover();
-                    applyTheme(); syncSettingsInputs(); syncCalculatorInputs(); renderAll(); updateCalculator(false);
+                    applyTheme(); syncSettingsInputs(); syncCalculatorInputs(); renderExpenseTemplates(); renderAll(); updateCalculator(false);
                     isApplyingRemote = false;
                     pushCloudBackupSnapshot(uid, false);
                 } else {
                     state = structuredClone(DEFAULT_STATE);
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                     ref.set({ ...state, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-                    applyTheme(); syncSettingsInputs(); renderAll(); updateCalculator();
+                    applyTheme(); syncSettingsInputs(); renderExpenseTemplates(); renderAll(); updateCalculator();
                 }
                 setSyncStatus('synced', 'Firebase');
             }, () => setSyncStatus('error', 'Ошибка доступа'));
@@ -1354,6 +1518,7 @@
         }
 
         function formatMoney(amount, currency = state.currency) {
+            if (state.privacyMode) return '••••';
             const sym = CURRENCY_SYMBOLS[currency] || '₴';
             return (Number(amount) || 0).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ' + sym;
         }
@@ -1599,7 +1764,7 @@
                     plugins: { legend: { labels: { color: tickColor, boxWidth: 12, font: { family: 'Inter', size: 11 } } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${formatMoney(c.parsed.y, chartCur)}` } } },
                     scales: {
                         x: { grid: { display: false }, ticks: { color: tickColor, maxTicksLimit: 8 } },
-                        y: { grid: { color: gridColor }, border: { display: false }, ticks: { color: tickColor, maxTicksLimit: 5, callback: v => v.toLocaleString('ru-RU') + ' ' + CURRENCY_SYMBOLS[chartCur] } }
+                        y: { grid: { color: gridColor }, border: { display: false }, ticks: { color: tickColor, maxTicksLimit: 5, callback: v => state.privacyMode ? '••••' : (v.toLocaleString('ru-RU') + ' ' + CURRENCY_SYMBOLS[chartCur]) } }
                     }
                 }
             });
@@ -1616,6 +1781,7 @@
             state.expenses.push({ id: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), title, amount, currency, category, date });
             document.getElementById('exp-title').value = '';
             document.getElementById('exp-amount').value = '';
+            isCategoryManual = false;
             persistState(); renderAll(); showToast('Трата добавлена');
         }
         function deleteExpense(id) { state.expenses = state.expenses.filter(ex => ex.id !== id); persistState(); renderAll(); showToast('Трата удалена'); }
@@ -1701,7 +1867,7 @@
             wrap.innerHTML = list.map(ex => {
                 const cat = getCatMeta(ex.category);
                 const converted = ex.currency !== state.currency ? `<div class="text-[11px] text-slate-400 tabular-nums">≈ ${formatMoney(convertAmount(ex.amount, ex.currency, state.currency))}</div>` : '';
-                return `<div class="py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-zinc-900/40 -mx-2 px-2 rounded-lg transition"><div class="flex items-center gap-3 min-w-0"><span class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style="background:${cat.color}18; color:${cat.color}"><i data-lucide="${cat.icon}" class="w-4 h-4"></i></span><div class="min-w-0"><div class="text-sm font-medium text-slate-900 dark:text-white truncate">${escapeHtml(ex.title)}</div><div class="text-xs text-slate-500 dark:text-zinc-400">${cat.label} · ${formatDate(ex.date)}</div></div></div><div class="flex items-center gap-3 shrink-0"><div class="text-right"><div class="text-sm font-semibold tabular-nums text-expense">−${formatMoney(ex.amount, ex.currency)}</div>${converted}</div><button onclick="deleteExpense('${ex.id}')" title="Удалить трату" class="p-1.5 rounded-lg text-slate-400 hover:text-expense hover:bg-red-50 dark:hover:bg-red-950/30 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`;
+                return `<div class="py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 dark:hover:bg-zinc-900/40 -mx-2 px-2 rounded-lg transition"><div class="flex items-center gap-3 min-w-0"><span class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center" style="background:${cat.color}18; color:${cat.color}"><i data-lucide="${cat.icon}" class="w-4 h-4"></i></span><div class="min-w-0"><div class="text-sm font-medium text-slate-900 dark:text-white truncate">${escapeHtml(ex.title)}</div><div class="text-xs text-slate-500 dark:text-zinc-400">${cat.label} · ${formatDate(ex.date)}</div></div></div><div class="flex items-center gap-2 shrink-0"><div class="text-right mr-1"><div class="text-sm font-semibold tabular-nums text-expense">−${formatMoney(ex.amount, ex.currency)}</div>${converted}</div><button onclick="repeatExpense('${ex.id}')" title="Повторить на сегодня" class="p-1.5 rounded-lg text-slate-400 hover:text-brand hover:bg-blue-50 dark:hover:bg-blue-950/30 transition"><i data-lucide="copy-plus" class="w-4 h-4"></i></button><button onclick="deleteExpense('${ex.id}')" title="Удалить трату" class="p-1.5 rounded-lg text-slate-400 hover:text-expense hover:bg-red-50 dark:hover:bg-red-950/30 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`;
             }).join('');
             if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
         }
@@ -1722,7 +1888,7 @@
             if (empty) empty.classList.add('hidden');
             tbody.innerHTML = list.map(op => {
                 const meta = OP_META[op.type] || OP_META.deposit;
-                return `<tr class="hover:bg-slate-50/70 dark:hover:bg-zinc-900/40 transition"><td class="py-3 px-2 whitespace-nowrap text-slate-500 dark:text-zinc-400 tabular-nums">${formatDate(op.date)}</td><td class="py-3 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${meta.badge}">${meta.label}</span></td><td class="py-3 px-2 text-slate-800 dark:text-zinc-200">${escapeHtml(op.note || '—')}</td><td class="py-3 px-2 text-right font-semibold whitespace-nowrap tabular-nums ${meta.cls}">${meta.sign}${formatMoney(op.amount, op.currency)}</td><td class="py-3 px-2 text-right whitespace-nowrap"><button onclick="openOpModal('${op.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteOperation('${op.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-expense"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`;
+                return `<tr class="hover:bg-slate-50/70 dark:hover:bg-zinc-900/40 transition"><td class="py-3 px-2 whitespace-nowrap text-slate-500 dark:text-zinc-400 tabular-nums">${formatDate(op.date)}</td><td class="py-3 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${meta.badge}">${meta.label}</span></td><td class="py-3 px-2 text-slate-800 dark:text-zinc-200">${escapeHtml(op.note || '—')}</td><td class="py-3 px-2 text-right font-semibold whitespace-nowrap tabular-nums ${meta.cls}">${meta.sign}${formatMoney(op.amount, op.currency)}</td><td class="py-3 px-2 text-right whitespace-nowrap"><button onclick="repeatOperation('${op.id}')" title="Повторить на сегодня" class="p-1.5 rounded-lg text-slate-400 hover:text-brand"><i data-lucide="copy-plus" class="w-4 h-4"></i></button><button onclick="openOpModal('${op.id}')" title="Редактировать" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteOperation('${op.id}')" title="Удалить" class="p-1.5 rounded-lg text-slate-400 hover:text-expense"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`;
             }).join('');
             if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
         }
@@ -1830,17 +1996,42 @@
                 reader.readAsDataURL(file);
             });
         }
-        function guessExpenseCategory(text) {
-            const s = (text || '').toLowerCase();
-            if (/(атб|сільпо|сильпо|фора|novus|нове|varus|ашан|auchan|продукт|супермаркет|market|еко)/.test(s)) return 'groceries';
-            if (/(кава|coffee|cafe|кафе|ресторан|mc|mcdonalds|kfc|glovo|bolt food|піца|пицца|суши|суші)/.test(s)) return 'cafe';
-            if (/(bolt|uber|uklon|таксі|такси|метро|автобус|азс|okko|wog|soc|пальн|бензин|укрзаліз)/.test(s)) return 'transport';
-            if (/(оренда|аренда|комунал|київводоканал|дтек|газ|інтернет|интернет|домофон)/.test(s)) return 'housing';
-            if (/(аптек|лікар|медиц|стомат|аналіз|клінік)/.test(s)) return 'health';
-            if (/(netflix|spotify|apple|google|youtube|steam|підписк|подписк|chatgpt|openai)/.test(s)) return 'subscriptions';
-            if (/(кіно|кино|розваг|бар|паб|клуб|ігр|игра)/.test(s)) return 'fun';
-            if (/(rozetka|prom|aliexpress|zara|h&m|одяг|одежд|покупк|епіцентр|эпицентр|comfy)/.test(s)) return 'shopping';
-            return 'other';
+
+        async function prepareReceiptImage(file) {
+            if (!file.type || !file.type.startsWith('image/')) {
+                return { mimeType: file.type || 'image/jpeg', base64Data: await fileToBase64(file) };
+            }
+            return new Promise((resolve) => {
+                const img = new Image();
+                const objectUrl = URL.createObjectURL(file);
+                img.onload = async () => {
+                    try {
+                        const maxSide = 1280;
+                        let { width, height } = img;
+                        if (width > maxSide || height > maxSide) {
+                            const scale = maxSide / Math.max(width, height);
+                            width = Math.round(width * scale);
+                            height = Math.round(height * scale);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                        URL.revokeObjectURL(objectUrl);
+                        resolve({ mimeType: 'image/jpeg', base64Data: dataUrl.split(',')[1] || '' });
+                    } catch (_) {
+                        URL.revokeObjectURL(objectUrl);
+                        resolve({ mimeType: file.type || 'image/jpeg', base64Data: await fileToBase64(file) });
+                    }
+                };
+                img.onerror = async () => {
+                    URL.revokeObjectURL(objectUrl);
+                    resolve({ mimeType: file.type || 'image/jpeg', base64Data: await fileToBase64(file) });
+                };
+                img.src = objectUrl;
+            });
         }
         function parseCSVDate(raw) {
             const s = String(raw || '').trim();
@@ -1861,6 +2052,109 @@
             out.push(cur.trim());
             return out;
         }
+
+        function openImportReviewModal(items, sourceLabel = 'выписка') {
+            pendingReviewItems = items.map((it, idx) => ({
+                _idx: idx,
+                selected: true,
+                kind: ['expense', 'deposit', 'income'].includes(it.kind) ? it.kind : 'expense',
+                title: String(it.title || 'Операция').slice(0, 80),
+                amount: Number(it.amount) || 0,
+                currency: ['UAH', 'USD', 'EUR'].includes(it.currency) ? it.currency : 'UAH',
+                date: /^\d{4}-\d{2}-\d{2}$/.test(it.date || '') ? it.date : getTodayISO(),
+                category: EXPENSE_CATEGORIES.some(c => c.id === it.category) ? it.category : guessExpenseCategory(it.title)
+            }));
+            const sub = document.getElementById('import-review-subtitle');
+            if (sub) sub.textContent = `Источник: ${sourceLabel} · Распознано строк: ${pendingReviewItems.length}`;
+            const selectAll = document.getElementById('import-select-all');
+            if (selectAll) selectAll.checked = true;
+            renderImportReviewList();
+            const modal = document.getElementById('import-review-modal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        }
+
+        function closeImportReviewModal() {
+            pendingReviewItems = [];
+            const modal = document.getElementById('import-review-modal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        }
+
+        function toggleAllReviewItems(checked) {
+            pendingReviewItems.forEach(it => { it.selected = Boolean(checked); });
+            renderImportReviewList();
+        }
+
+        function renderImportReviewList() {
+            const wrap = document.getElementById('import-review-list');
+            if (!wrap) return;
+            const catOptions = EXPENSE_CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+            wrap.innerHTML = pendingReviewItems.map((it, idx) => {
+                const sym = CURRENCY_SYMBOLS[it.currency] || '₴';
+                return `<div class="py-2.5 flex flex-wrap sm:flex-nowrap items-center gap-2.5 text-xs">
+                    <input type="checkbox" ${it.selected ? 'checked' : ''} onchange="pendingReviewItems[${idx}].selected = this.checked; updateReviewSummary();" class="w-4 h-4 rounded accent-brand shrink-0">
+                    <div class="min-w-0 flex-1">
+                        <div class="font-medium text-slate-900 dark:text-white truncate">${escapeHtml(it.title)}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-zinc-400 tabular-nums">${formatDate(it.date)} · ${Number(it.amount).toLocaleString('ru-RU')} ${sym}</div>
+                    </div>
+                    <select onchange="pendingReviewItems[${idx}].kind = this.value; renderImportReviewList();" class="input-field px-2 py-1 text-xs shrink-0">
+                        <option value="expense" ${it.kind === 'expense' ? 'selected' : ''}>Трата</option>
+                        <option value="deposit" ${it.kind === 'deposit' ? 'selected' : ''}>Пополнение</option>
+                        <option value="income" ${it.kind === 'income' ? 'selected' : ''}>Доход</option>
+                    </select>
+                    <select onchange="pendingReviewItems[${idx}].category = this.value;" class="input-field px-2 py-1 text-xs shrink-0 ${it.kind !== 'expense' ? 'opacity-40 pointer-events-none' : ''}">
+                        ${catOptions.replace(`value="${it.category}"`, `value="${it.category}" selected`)}
+                    </select>
+                </div>`;
+            }).join('');
+            updateReviewSummary();
+        }
+
+        function updateReviewSummary() {
+            const sumEl = document.getElementById('import-selected-summary');
+            if (!sumEl) return;
+            const selected = pendingReviewItems.filter(it => it.selected);
+            const expCnt = selected.filter(it => it.kind === 'expense').length;
+            const opsCnt = selected.length - expCnt;
+            sumEl.textContent = `Выбрано: ${selected.length} (трат: ${expCnt}, операций: ${opsCnt})`;
+        }
+
+        function confirmImportReviewItems() {
+            const selected = pendingReviewItems.filter(it => it.selected && it.amount > 0);
+            if (!selected.length) {
+                showToast('Не выбрано ни одной записи', 'error');
+                return;
+            }
+            let addedExp = 0, addedOps = 0;
+            selected.forEach((it, i) => {
+                if (it.kind === 'deposit' || it.kind === 'income') {
+                    state.operations.push({
+                        id: 'op_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+                        type: it.kind,
+                        date: it.date,
+                        amount: it.amount,
+                        currency: it.currency,
+                        note: it.title
+                    });
+                    addedOps++;
+                } else {
+                    state.expenses.push({
+                        id: 'ex_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+                        title: it.title,
+                        amount: it.amount,
+                        currency: it.currency,
+                        category: it.category || guessExpenseCategory(it.title),
+                        date: it.date
+                    });
+                    addedExp++;
+                }
+            });
+            closeImportReviewModal();
+            persistState();
+            renderAll();
+            setReceiptStatus(`Сохранено! Трат: ${addedExp}, операций: ${addedOps}.`);
+            showToast(`Добавлено: ${addedExp + addedOps} записей`);
+        }
+
         function handleStatementCSVUpload(event) {
             const file = event.target.files?.[0];
             event.target.value = '';
@@ -1886,7 +2180,7 @@
                         return;
                     }
 
-                    let addedExp = 0, addedOps = 0;
+                    const parsedItems = [];
                     for (let i = 1; i < lines.length; i++) {
                         const cols = splitCSVLine(lines[i], sep);
                         const rawAmt = String(cols[amtIdx] || '').replace(/\s/g, '').replace(',', '.');
@@ -1899,37 +2193,18 @@
                         const currency = ['UAH', 'USD', 'EUR'].includes(rawCur) ? rawCur : 'UAH';
 
                         if (num < 0) {
-                            state.expenses.push({
-                                id: 'ex_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
-                                title,
-                                amount: Math.abs(num),
-                                currency,
-                                category: guessExpenseCategory(title),
-                                date
-                            });
-                            addedExp++;
+                            parsedItems.push({ kind: 'expense', title, amount: Math.abs(num), currency, category: guessExpenseCategory(title), date });
                         } else {
                             const isIncome = /(кешбек|кэшбэк|відсотк|процент|зарплат|доход|дивіденд)/.test(title.toLowerCase());
-                            state.operations.push({
-                                id: 'op_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
-                                type: isIncome ? 'income' : 'deposit',
-                                date,
-                                amount: num,
-                                currency,
-                                note: title
-                            });
-                            addedOps++;
+                            parsedItems.push({ kind: isIncome ? 'income' : 'deposit', title, amount: num, currency, category: 'other', date });
                         }
                     }
 
-                    if (addedExp + addedOps === 0) {
+                    if (!parsedItems.length) {
                         setReceiptStatus('Не удалось распознать ни одной транзакции в CSV.', true);
                         return;
                     }
-                    persistState();
-                    renderAll();
-                    setReceiptStatus(`Выписка загружена! Добавлено трат: ${addedExp}, операций: ${addedOps}.`);
-                    showToast(`Импортировано: ${addedExp + addedOps} транзакций`);
+                    openImportReviewModal(parsedItems, file.name);
                 } catch (err) {
                     setReceiptStatus('Ошибка чтения CSV: ' + (err?.message || String(err)), true);
                     showToast('Ошибка чтения CSV', 'error');
@@ -1945,22 +2220,15 @@
 
             const btn = document.getElementById('btn-scan-receipt');
             if (btn) btn.disabled = true;
-            setReceiptStatus('Распознаём чек / выписку через Gemini...');
+            setReceiptStatus('Сжимаем и распознаём чек / выписку...');
 
             try {
-                const base64Data = await fileToBase64(file);
-                const mimeType = file.type || 'image/jpeg';
+                const { mimeType, base64Data } = await prepareReceiptImage(file);
                 const prompt = [
-                    'Проанализируй чек или скриншот банковской выписки/транзакций (Monobank, Privat24 и т.п.).',
-                    'Извлеки ВСЕ видимые траты и операции (хоть 15+ строк — каждую, которую видно на изображении).',
-                    'Верни ТОЛЬКО валидный JSON без markdown в формате:',
-                    '{"items":[{"kind":"expense|deposit|income","title":"короткое название","amount":123.45,"currency":"UAH|USD|EUR","date":"YYYY-MM-DD","category":"groceries|cafe|transport|housing|shopping|subscriptions|health|fun|other"}]}',
-                    'Правила: списания/покупки это kind="expense", пополнения/переводы себе это kind="deposit", кэшбэк/зарплата/доходы/проценты это kind="income".',
-                    'Если дата не видна, верни ' + getTodayISO() + '.',
-                    'Если валюта не указана, верни "UAH".',
-                    'amount всегда положительное число.'
+                    'Извлеки из чека или скриншота выписки ВСЕ операции в JSON:',
+                    '{"items":[{"kind":"expense|deposit|income","title":"название","amount":123.45,"currency":"UAH|USD|EUR","date":"YYYY-MM-DD","category":"groceries|cafe|transport|housing|shopping|subscriptions|health|fun|other"}]}',
+                    'expense=списание, deposit=пополнение, income=доход/кэшбэк. Дата по умолчанию ' + getTodayISO() + ', валюта UAH, amount>0.'
                 ].join(' ');
-
                 const res = await fetch(RECEIPT_PROXY_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -1968,7 +2236,7 @@
                 });
                 const rawBody = await res.text();
                 if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}: ${rawBody.slice(0, 180)}`);
+                    throw new Error(`HTTP ${res.status}: ${rawBody}`);
                 }
                 const data = JSON.parse(rawBody);
                 if (data?.error) {
@@ -1998,46 +2266,13 @@
                     if (curEl && ['UAH', 'USD', 'EUR'].includes(one.currency)) curEl.value = one.currency;
                     if (catEl && EXPENSE_CATEGORIES.some(c => c.id === one.category)) catEl.value = one.category;
                     if (dateEl && /^\d{4}-\d{2}-\d{2}$/.test(one.date || '')) dateEl.value = one.date;
+                    isCategoryManual = true;
 
                     setReceiptStatus('Готово! Проверьте поля ниже и нажмите «Добавить трату».');
                     showToast('Чек распознан');
                 } else {
-                    let addedExp = 0, addedOps = 0;
-                    items.forEach(item => {
-                        const amount = Number(item.amount);
-                        if (!amount || amount <= 0) return;
-                        const currency = ['UAH', 'USD', 'EUR'].includes(item.currency) ? item.currency : 'UAH';
-                        const date = /^\d{4}-\d{2}-\d{2}$/.test(item.date || '') ? item.date : getTodayISO();
-                        const title = String(item.title || 'Операция').slice(0, 80);
-                        const kind = item.kind || 'expense';
-
-                        if (kind === 'deposit' || kind === 'income') {
-                            state.operations.push({
-                                id: 'op_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                                type: kind,
-                                date,
-                                amount,
-                                currency,
-                                note: title
-                            });
-                            addedOps++;
-                        } else {
-                            const category = EXPENSE_CATEGORIES.some(c => c.id === item.category) ? item.category : 'other';
-                            state.expenses.push({
-                                id: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                                title,
-                                amount,
-                                currency,
-                                category,
-                                date
-                            });
-                            addedExp++;
-                        }
-                    });
-                    persistState();
-                    renderAll();
-                    setReceiptStatus(`Готово! Добавлено трат: ${addedExp}, операций: ${addedOps}.`);
-                    showToast(`Добавлено: ${addedExp + addedOps} записей`);
+                    setReceiptStatus(`Распознано строк: ${items.length}. Проверьте чек-лист перед сохранением.`);
+                    openImportReviewModal(items, file.name);
                 }
             } catch (err) {
                 const msg = err?.message || String(err);
@@ -2046,6 +2281,23 @@
             } finally {
                 if (btn) btn.disabled = false;
             }
+        }
+        function togglePrivacyMode() {
+            state.privacyMode = !state.privacyMode;
+            updatePrivacyButtonUI();
+            persistState();
+            renderAll();
+        }
+        function updatePrivacyButtonUI() {
+            const hidden = Boolean(state.privacyMode);
+            const eyeOpen = document.getElementById('privacy-icon-eye');
+            const eyeOff = document.getElementById('privacy-icon-eye-off');
+            if (eyeOpen) eyeOpen.classList.toggle('hidden', hidden);
+            if (eyeOff) eyeOff.classList.toggle('hidden', !hidden);
+            const btn = document.getElementById('btn-privacy-toggle');
+            if (btn) btn.classList.toggle('bg-blue-50', hidden);
+            if (btn) btn.classList.toggle('dark:bg-blue-500/15', hidden);
+            if (btn) btn.classList.toggle('text-brand', hidden);
         }
         function saveExchangeRates() {
             const usd = parseFloat(document.getElementById('rate-usd').value);
@@ -2108,7 +2360,7 @@
                 try {
                     const parsed = JSON.parse(reader.result);
                     state = { ...structuredClone(DEFAULT_STATE), ...parsed, rates: { ...DEFAULT_STATE.rates, ...(parsed.rates || {}) }, goal: { ...DEFAULT_STATE.goal, ...(parsed.goal || {}) }, calculator: { ...DEFAULT_STATE.calculator, ...(parsed.calculator || {}) } };
-                    persistState(); syncSettingsInputs(); syncCalculatorInputs(); renderAll(); updateCalculator(); showToast('Данные импортированы');
+                    persistState(); syncSettingsInputs(); syncCalculatorInputs(); renderExpenseTemplates(); renderAll(); updateCalculator(); showToast('Данные импортированы');
                 } catch (_) { showToast('Некорректный JSON-файл', 'error'); }
             };
             reader.readAsText(file);
