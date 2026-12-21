@@ -159,7 +159,7 @@
 
     <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
-        <!-- ОБЗОР -->
+        <!-- ГЛАВНАЯ -->
         <section id="view-overview" class="space-y-5 animate-fade">
             <div class="lg:hidden flex items-center justify-between px-3.5 py-2 rounded-lg bg-white dark:bg-[#111114] border border-slate-200 dark:border-zinc-800 text-xs">
                 <div class="flex items-center gap-2 text-slate-600 dark:text-zinc-300">
@@ -167,6 +167,24 @@
                     <span id="mobile-sync-text">Локально</span>
                 </div>
                 <button onclick="switchTab('settings')" class="font-medium text-brand hover:underline">Настройки</button>
+            </div>
+
+            <!-- Баннер итогов прошлого месяца (показывается в начале нового месяца) -->
+            <div id="monthly-summary-banner" class="hidden card p-4 border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/70 dark:bg-emerald-950/20">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <span class="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-income flex items-center justify-center shrink-0">
+                            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                        </span>
+                        <div class="text-xs sm:text-sm text-slate-700 dark:text-zinc-200">
+                            <div id="monthly-banner-title" class="font-bold text-slate-900 dark:text-white">Итоги прошлого месяца сохранены</div>
+                            <div id="monthly-banner-text" class="mt-0.5 text-slate-600 dark:text-zinc-300 tabular-nums"></div>
+                        </div>
+                    </div>
+                    <button onclick="dismissMonthlyBanner()" title="Закрыть" class="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 shrink-0">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -233,7 +251,7 @@
                 </div>
             </div>
 
-            <!-- РАСЧЁТ ДЕПОЗИТА В БАНКЕ -->
+            <!-- ПРОГНОЗ ПО ВКЛАДУ -->
             <div class="card p-5 overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                     <div class="flex items-center gap-2.5">
@@ -252,7 +270,6 @@
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                    <!-- Левая колонка: параметры -->
                     <div class="lg:col-span-7 space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
@@ -284,7 +301,6 @@
                         </label>
                     </div>
 
-                    <!-- Правая колонка: итоги -->
                     <div class="lg:col-span-5 rounded-xl bg-gradient-to-br from-slate-50 to-blue-50/60 dark:from-zinc-900 dark:to-blue-950/25 border border-slate-200/80 dark:border-zinc-800 p-4 flex flex-col justify-between gap-4">
                         <div>
                             <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">На руки в конце срока</div>
@@ -323,6 +339,30 @@
                 </div>
                 <div class="relative w-full h-[260px]">
                     <canvas id="overviewChart"></canvas>
+                </div>
+            </div>
+
+            <!-- История по месяцам (авто-архив) -->
+            <div class="card p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">История по месяцам</h2>
+                        <p class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">Автоматическая фиксация итогов при переходе на новый месяц</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto -mx-5 px-5">
+                    <table class="w-full text-left border-collapse min-w-[520px]">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-zinc-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                                <th class="py-2 px-2 font-semibold">Месяц</th>
+                                <th class="py-2 px-2 font-semibold text-right">Траты</th>
+                                <th class="py-2 px-2 font-semibold text-right">Отложено</th>
+                                <th class="py-2 px-2 font-semibold text-right">Доход</th>
+                                <th class="py-2 px-2 font-semibold text-right">Топ-категория</th>
+                            </tr>
+                        </thead>
+                        <tbody id="monthly-archives-body" class="divide-y divide-slate-100 dark:divide-zinc-800/70 text-xs sm:text-sm"></tbody>
+                    </table>
                 </div>
             </div>
 
@@ -379,7 +419,12 @@
                         </span>
                         <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Быстро записать трату</h2>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="file" id="csv-statement-input" accept=".csv,text/csv" onchange="handleStatementCSVUpload(event)" class="hidden">
+                        <button type="button" onclick="document.getElementById('csv-statement-input').click()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-income text-xs font-semibold transition">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                            <span>Выписка CSV</span>
+                        </button>
                         <input type="file" id="receipt-file-input" accept="image/*" onchange="handleReceiptUpload(event)" class="hidden">
                         <button type="button" onclick="triggerReceiptScan()" id="btn-scan-receipt" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-brand text-xs font-semibold transition">
                             <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
@@ -759,11 +804,36 @@
         (function setupManifest() {
             const svgIcon = encodeURIComponent(
                 '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
-                '<rect width="512" height="512" rx="112" fill="#2563EB"/>' +
-                '<text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-size="270" font-weight="700">F</text>' +
+                '<defs>' +
+                '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0%" stop-color="#2563EB"/>' +
+                '<stop offset="55%" stop-color="#1D4ED8"/>' +
+                '<stop offset="100%" stop-color="#0F172A"/>' +
+                '</linearGradient>' +
+                '<radialGradient id="glow" cx="28%" cy="22%" r="65%">' +
+                '<stop offset="0%" stop-color="#60A5FA" stop-opacity="0.55"/>' +
+                '<stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>' +
+                '</radialGradient>' +
+                '<linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.26"/>' +
+                '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>' +
+                '</linearGradient>' +
+                '</defs>' +
+                '<rect width="512" height="512" rx="128" fill="url(#bg)"/>' +
+                '<rect width="512" height="512" rx="128" fill="url(#glow)"/>' +
+                '<rect x="20" y="20" width="472" height="210" rx="108" fill="url(#shine)"/>' +
+                '<circle cx="386" cy="126" r="34" fill="#34D399" fill-opacity="0.22"/>' +
+                '<path d="M124 360 L218 264 L276 314 L384 198" fill="none" stroke="#6EE7B7" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M330 198 H384 V252" fill="none" stroke="#6EE7B7" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<text x="218" y="286" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-family="Inter,-apple-system,Arial,sans-serif" font-size="250" font-weight="800" letter-spacing="-10">F</text>' +
                 '</svg>'
             );
             const iconUrl = `data:image/svg+xml,${svgIcon}`;
+            const favicon = document.createElement('link');
+            favicon.rel = 'icon';
+            favicon.type = 'image/svg+xml';
+            favicon.href = iconUrl;
+            document.head.appendChild(favicon);
             const appleIcon = document.createElement('link');
             appleIcon.rel = 'apple-touch-icon';
             appleIcon.href = iconUrl;
@@ -806,9 +876,9 @@
         const ACTIVE_TAB_KEY = 'fintrack_active_tab_v1';
         const AUTO_BACKUPS_KEY = 'fintrack_auto_backups_v1';
         const CLOUD_BACKUP_META_KEY = 'fintrack_cloud_backup_meta_v1';
-        // URL вашего Cloudflare Worker (из gemini-proxy-worker.js), чтобы сканер чеков работал у всех пользователей
         const RECEIPT_PROXY_URL = 'https://fintrack-receipt.vladnovokhatskyu2001.workers.dev';
         const CURRENCY_SYMBOLS = { USD: '$', EUR: '€', UAH: '₴' };
+        const MONTH_NAMES = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 
         const EXPENSE_CATEGORIES = [
             { id: 'groceries',     label: 'Продукты',             icon: 'shopping-cart', color: '#10B981' },
@@ -827,12 +897,21 @@
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
         function getMonthPrefix() { return getTodayISO().slice(0, 7); }
+        function formatMonthLabel(ym) {
+            const parts = String(ym || '').split('-');
+            if (parts.length !== 2) return ym;
+            const mIdx = parseInt(parts[1], 10) - 1;
+            return `${MONTH_NAMES[mIdx] || parts[1]} ${parts[0]}`;
+        }
 
         const DEFAULT_STATE = {
             currency: 'UAH',
             chartCurrency: 'USD',
             calcCurrency: 'UAH',
             theme: 'light',
+            lastOpenedMonth: getMonthPrefix(),
+            monthlyArchives: {},
+            dismissedMonthlyBannerFor: '',
             rates: { USD: 41.5, EUR: 45.0, UAH: 1 },
             goal: { title: 'Подушка безопасности', target: 400000, currency: 'UAH', linked: true, manualAmount: 0 },
             calculator: { initial: 100000, monthly: 8000, rate: 16, months: 24, freq: 12 },
@@ -851,6 +930,7 @@
             if (expDateEl) expDateEl.value = getTodayISO();
             syncSettingsInputs();
             syncCalculatorInputs();
+            checkMonthRollover();
             switchTab(getSavedTab(), false);
             renderAll();
             updateCalculator(false);
@@ -870,6 +950,7 @@
                         rates: { ...DEFAULT_STATE.rates, ...(parsed.rates || {}) },
                         goal: { ...DEFAULT_STATE.goal, ...(parsed.goal || {}) },
                         calculator: { ...DEFAULT_STATE.calculator, ...(parsed.calculator || {}) },
+                        monthlyArchives: parsed.monthlyArchives && typeof parsed.monthlyArchives === 'object' ? parsed.monthlyArchives : {},
                         operations: Array.isArray(parsed.operations) ? parsed.operations : [],
                         expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
                     };
@@ -887,6 +968,115 @@
                     .then(() => setSyncStatus('synced', 'Firebase'))
                     .catch(() => setSyncStatus('error', 'Ошибка сети'));
             }
+        }
+
+        function computeMonthSummary(ym) {
+            let spent = 0, spentCount = 0, deposited = 0, income = 0, payouts = 0;
+            const catTotals = {};
+            state.expenses.forEach(ex => {
+                if (ex.date && ex.date.startsWith(ym)) {
+                    const amt = convertAmount(ex.amount, ex.currency || 'UAH', 'UAH');
+                    spent += amt;
+                    spentCount++;
+                    const cid = ex.category || 'other';
+                    catTotals[cid] = (catTotals[cid] || 0) + amt;
+                }
+            });
+            state.operations.forEach(op => {
+                if (op.date && op.date.startsWith(ym)) {
+                    const amt = convertAmount(op.amount, op.currency || 'UAH', 'UAH');
+                    if (op.type === 'deposit') deposited += amt;
+                    else if (op.type === 'income') income += amt;
+                    else if (op.type === 'payout') payouts += amt;
+                }
+            });
+            const topEntry = Object.entries(catTotals).sort((a, b) => b[1] - a[1])[0];
+            return {
+                month: ym,
+                spentUAH: Number(spent.toFixed(2)),
+                spentCount,
+                depositedUAH: Number(deposited.toFixed(2)),
+                incomeUAH: Number(income.toFixed(2)),
+                payoutsUAH: Number(payouts.toFixed(2)),
+                topCategory: topEntry ? topEntry[0] : 'other',
+                rates: { USD: state.rates.USD, EUR: state.rates.EUR },
+                closedAt: new Date().toISOString()
+            };
+        }
+
+        function checkMonthRollover() {
+            const currentMonth = getMonthPrefix();
+            if (!state.lastOpenedMonth) {
+                state.lastOpenedMonth = currentMonth;
+                return;
+            }
+            if (state.lastOpenedMonth !== currentMonth) {
+                const prevMonth = state.lastOpenedMonth;
+                const summary = computeMonthSummary(prevMonth);
+                if (!state.monthlyArchives) state.monthlyArchives = {};
+                state.monthlyArchives[prevMonth] = summary;
+                state.lastOpenedMonth = currentMonth;
+                state.dismissedMonthlyBannerFor = '';
+                persistState();
+                pushMonthlySnapshotToCloud(prevMonth, summary);
+            }
+        }
+
+        function pushMonthlySnapshotToCloud(ym, summary) {
+            if (!currentUser || !fbDb) return;
+            fbDb.collection('users').doc(currentUser.uid).collection('monthly_snapshots').doc(ym)
+                .set({ ...summary, savedAt: firebase.firestore.FieldValue.serverTimestamp() })
+                .catch(() => {});
+        }
+
+        function dismissMonthlyBanner() {
+            state.dismissedMonthlyBannerFor = getMonthPrefix();
+            persistState();
+            const b = document.getElementById('monthly-summary-banner');
+            if (b) b.classList.add('hidden');
+        }
+
+        function renderMonthlyHistory() {
+            const currentMonth = getMonthPrefix();
+            const banner = document.getElementById('monthly-summary-banner');
+            const bannerTitle = document.getElementById('monthly-banner-title');
+            const bannerText = document.getElementById('monthly-banner-text');
+
+            const archivedMonths = Object.keys(state.monthlyArchives || {}).sort().reverse();
+            const lastArchivedKey = archivedMonths[0];
+            if (banner && lastArchivedKey && state.dismissedMonthlyBannerFor !== currentMonth) {
+                const arc = state.monthlyArchives[lastArchivedKey];
+                const topCat = getCatMeta(arc.topCategory).label;
+                if (bannerTitle) bannerTitle.textContent = `${formatMonthLabel(lastArchivedKey)} закрыт и сохранён в архив!`;
+                if (bannerText) {
+                    bannerText.textContent = `Траты: ${formatMoney(convertAmount(arc.spentUAH, 'UAH', state.currency))} · Отложено: ${formatMoney(convertAmount(arc.depositedUAH, 'UAH', state.currency))} · Топ-категория: ${topCat}.`;
+                }
+                banner.classList.remove('hidden');
+            } else if (banner) {
+                banner.classList.add('hidden');
+            }
+
+            const tbody = document.getElementById('monthly-archives-body');
+            if (!tbody) return;
+            const liveCurrent = computeMonthSummary(currentMonth);
+            const allMonths = new Set([currentMonth, ...Object.keys(state.monthlyArchives || {})]);
+            state.expenses.forEach(ex => { if (ex.date && ex.date.length >= 7) allMonths.add(ex.date.slice(0, 7)); });
+            state.operations.forEach(op => { if (op.date && op.date.length >= 7) allMonths.add(op.date.slice(0, 7)); });
+
+            const sortedMonths = Array.from(allMonths).sort().reverse().slice(0, 12);
+            tbody.innerHTML = sortedMonths.map(ym => {
+                const isCurrent = ym === currentMonth;
+                const row = isCurrent ? liveCurrent : (state.monthlyArchives[ym] || computeMonthSummary(ym));
+                const cat = getCatMeta(row.topCategory);
+                const badge = isCurrent ? ' <span class="ml-1.5 px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-500/15 text-brand text-[10px] font-semibold">текущий</span>' : '';
+                return `<tr class="hover:bg-slate-50/70 dark:hover:bg-zinc-900/40 transition">
+                    <td class="py-2.5 px-2 font-medium text-slate-900 dark:text-white whitespace-nowrap">${formatMonthLabel(ym)}${badge}</td>
+                    <td class="py-2.5 px-2 text-right tabular-nums text-expense font-semibold whitespace-nowrap">${formatMoney(convertAmount(row.spentUAH, 'UAH', state.currency))}</td>
+                    <td class="py-2.5 px-2 text-right tabular-nums text-slate-800 dark:text-zinc-200 whitespace-nowrap">${formatMoney(convertAmount(row.depositedUAH, 'UAH', state.currency))}</td>
+                    <td class="py-2.5 px-2 text-right tabular-nums text-income whitespace-nowrap">${formatMoney(convertAmount(row.incomeUAH, 'UAH', state.currency))}</td>
+                    <td class="py-2.5 px-2 text-right whitespace-nowrap text-slate-600 dark:text-zinc-400">${row.spentCount > 0 ? cat.label : '—'}</td>
+                </tr>`;
+            }).join('');
         }
 
         function initExpenseSelects() {
@@ -962,6 +1152,9 @@
                         ...state,
                         currency: data.currency || state.currency,
                         theme: data.theme || state.theme,
+                        lastOpenedMonth: data.lastOpenedMonth || state.lastOpenedMonth,
+                        dismissedMonthlyBannerFor: data.dismissedMonthlyBannerFor || '',
+                        monthlyArchives: { ...(state.monthlyArchives || {}), ...(data.monthlyArchives || {}) },
                         rates: { ...state.rates, ...(data.rates || {}) },
                         goal: { ...state.goal, ...(data.goal || {}) },
                         calculator: { ...state.calculator, ...(data.calculator || {}) },
@@ -969,6 +1162,7 @@
                         expenses: Array.isArray(data.expenses) ? data.expenses : []
                     };
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    checkMonthRollover();
                     applyTheme(); syncSettingsInputs(); syncCalculatorInputs(); renderAll(); updateCalculator(false);
                     isApplyingRemote = false;
                     pushCloudBackupSnapshot(uid, false);
@@ -1222,6 +1416,7 @@
             document.getElementById('kpi-month-expenses-count').textContent = `Записей: ${m.monthExpensesCount} · Перейти →`;
             renderGoal(m.balance);
             updateDepositCalc();
+            renderMonthlyHistory();
             renderOverviewRecent();
             renderOverviewChart();
             renderExpensesKPI();
@@ -1635,6 +1830,113 @@
                 reader.readAsDataURL(file);
             });
         }
+        function guessExpenseCategory(text) {
+            const s = (text || '').toLowerCase();
+            if (/(атб|сільпо|сильпо|фора|novus|нове|varus|ашан|auchan|продукт|супермаркет|market|еко)/.test(s)) return 'groceries';
+            if (/(кава|coffee|cafe|кафе|ресторан|mc|mcdonalds|kfc|glovo|bolt food|піца|пицца|суши|суші)/.test(s)) return 'cafe';
+            if (/(bolt|uber|uklon|таксі|такси|метро|автобус|азс|okko|wog|soc|пальн|бензин|укрзаліз)/.test(s)) return 'transport';
+            if (/(оренда|аренда|комунал|київводоканал|дтек|газ|інтернет|интернет|домофон)/.test(s)) return 'housing';
+            if (/(аптек|лікар|медиц|стомат|аналіз|клінік)/.test(s)) return 'health';
+            if (/(netflix|spotify|apple|google|youtube|steam|підписк|подписк|chatgpt|openai)/.test(s)) return 'subscriptions';
+            if (/(кіно|кино|розваг|бар|паб|клуб|ігр|игра)/.test(s)) return 'fun';
+            if (/(rozetka|prom|aliexpress|zara|h&m|одяг|одежд|покупк|епіцентр|эпицентр|comfy)/.test(s)) return 'shopping';
+            return 'other';
+        }
+        function parseCSVDate(raw) {
+            const s = String(raw || '').trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+            const m = s.match(/(\d{2})\.(\d{2})\.(\d{4})/);
+            if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+            return getTodayISO();
+        }
+        function splitCSVLine(line, sep) {
+            const out = [];
+            let cur = '', inQ = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') { inQ = !inQ; continue; }
+                if (ch === sep && !inQ) { out.push(cur.trim()); cur = ''; continue; }
+                cur += ch;
+            }
+            out.push(cur.trim());
+            return out;
+        }
+        function handleStatementCSVUpload(event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const text = String(reader.result || '').replace(/^\uFEFF/, '');
+                    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                    if (lines.length < 2) {
+                        setReceiptStatus('CSV-файл пуст или содержит только заголовок.', true);
+                        return;
+                    }
+                    const sep = lines[0].includes(';') ? ';' : ',';
+                    const headers = splitCSVLine(lines[0], sep).map(h => h.toLowerCase());
+                    const dateIdx = headers.findIndex(h => h.includes('дата') || h.includes('date'));
+                    const descIdx = headers.findIndex(h => h.includes('детал') || h.includes('опис') || h.includes('description') || h.includes('признач') || h.includes('категор'));
+                    const amtIdx = headers.findIndex(h => h.includes('сума в валюті картки') || h.includes('сума') || h.includes('сумма') || h.includes('amount'));
+                    const curIdx = headers.findIndex(h => h.includes('валют') || h.includes('currency'));
+
+                    if (amtIdx === -1) {
+                        setReceiptStatus('Не найдена колонка суммы в CSV-файле.', true);
+                        return;
+                    }
+
+                    let addedExp = 0, addedOps = 0;
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = splitCSVLine(lines[i], sep);
+                        const rawAmt = String(cols[amtIdx] || '').replace(/\s/g, '').replace(',', '.');
+                        const num = parseFloat(rawAmt);
+                        if (!num || num === 0) continue;
+
+                        const date = dateIdx >= 0 ? parseCSVDate(cols[dateIdx]) : getTodayISO();
+                        const title = (descIdx >= 0 && cols[descIdx] ? cols[descIdx] : 'Операция из выписки').slice(0, 80);
+                        const rawCur = curIdx >= 0 ? String(cols[curIdx] || '').toUpperCase() : 'UAH';
+                        const currency = ['UAH', 'USD', 'EUR'].includes(rawCur) ? rawCur : 'UAH';
+
+                        if (num < 0) {
+                            state.expenses.push({
+                                id: 'ex_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+                                title,
+                                amount: Math.abs(num),
+                                currency,
+                                category: guessExpenseCategory(title),
+                                date
+                            });
+                            addedExp++;
+                        } else {
+                            const isIncome = /(кешбек|кэшбэк|відсотк|процент|зарплат|доход|дивіденд)/.test(title.toLowerCase());
+                            state.operations.push({
+                                id: 'op_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+                                type: isIncome ? 'income' : 'deposit',
+                                date,
+                                amount: num,
+                                currency,
+                                note: title
+                            });
+                            addedOps++;
+                        }
+                    }
+
+                    if (addedExp + addedOps === 0) {
+                        setReceiptStatus('Не удалось распознать ни одной транзакции в CSV.', true);
+                        return;
+                    }
+                    persistState();
+                    renderAll();
+                    setReceiptStatus(`Выписка загружена! Добавлено трат: ${addedExp}, операций: ${addedOps}.`);
+                    showToast(`Импортировано: ${addedExp + addedOps} транзакций`);
+                } catch (err) {
+                    setReceiptStatus('Ошибка чтения CSV: ' + (err?.message || String(err)), true);
+                    showToast('Ошибка чтения CSV', 'error');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
         async function handleReceiptUpload(event) {
             const file = event.target.files?.[0];
             event.target.value = '';
@@ -1643,14 +1945,14 @@
 
             const btn = document.getElementById('btn-scan-receipt');
             if (btn) btn.disabled = true;
-            setReceiptStatus('Распознаём чек / скриншот через Gemini...');
+            setReceiptStatus('Распознаём чек / выписку через Gemini...');
 
             try {
                 const base64Data = await fileToBase64(file);
                 const mimeType = file.type || 'image/jpeg';
                 const prompt = [
                     'Проанализируй чек или скриншот банковской выписки/транзакций (Monobank, Privat24 и т.п.).',
-                    'Извлеки ВСЕ видимые траты и операции (не одну, а каждую строку, которую видно на изображении).',
+                    'Извлеки ВСЕ видимые траты и операции (хоть 15+ строк — каждую, которую видно на изображении).',
                     'Верни ТОЛЬКО валидный JSON без markdown в формате:',
                     '{"items":[{"kind":"expense|deposit|income","title":"короткое название","amount":123.45,"currency":"UAH|USD|EUR","date":"YYYY-MM-DD","category":"groceries|cafe|transport|housing|shopping|subscriptions|health|fun|other"}]}',
                     'Правила: списания/покупки это kind="expense", пополнения/переводы себе это kind="deposit", кэшбэк/зарплата/доходы/проценты это kind="income".',
@@ -1683,7 +1985,6 @@
                     throw new Error('Не удалось найти операции на изображении');
                 }
 
-                // Если найдена 1 трата — подставляем в форму для быстрой проверки
                 if (items.length === 1 && (items[0].kind || 'expense') === 'expense') {
                     const one = items[0];
                     const titleEl = document.getElementById('exp-title');
@@ -1701,7 +2002,6 @@
                     setReceiptStatus('Готово! Проверьте поля ниже и нажмите «Добавить трату».');
                     showToast('Чек распознан');
                 } else {
-                    // Если на скриншоте несколько трат/операций — добавляем сразу все
                     let addedExp = 0, addedOps = 0;
                     items.forEach(item => {
                         const amount = Number(item.amount);
