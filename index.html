@@ -177,6 +177,22 @@
                 </div>
             </div>
 
+            <div class="card p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-semibold">Последние операции</h2>
+                        <p id="recent-ops-subtitle" class="text-[11px] text-slate-500 dark:text-zinc-400">Пополнения, доходы и выплаты</p>
+                    </div>
+                    <button onclick="openOpModal()" class="py-1.5 px-3 rounded-lg bg-brand hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition shrink-0">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Операция
+                    </button>
+                </div>
+                <div id="recent-ops-list" class="divide-y divide-slate-100 dark:divide-zinc-800/70"></div>
+                <div id="recent-ops-toggle-wrap" class="hidden pt-1 border-t border-slate-100 dark:border-zinc-800/70">
+                    <button id="recent-ops-toggle-btn" onclick="toggleShowAllRecentOps()" class="w-full py-1.5 text-xs font-semibold text-brand hover:underline"></button>
+                </div>
+            </div>
+
             <div class="card p-5">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                     <div>
@@ -616,6 +632,7 @@
         };
         let ocrCache = {};
         let overviewChart = null, expensesChart = null, isCategoryManual = false, pendingReviewItems = [];
+        let showAllRecentOps = false;
         let fbAuth = null, fbDb = null, currentUser = null, unsubscribeSnapshot = null, isApplyingRemote = false, modalAuthMode = 'login';
         let nbuIntervalId = null;
         const NBU_REFRESH_MS = 60 * 60 * 1000;
@@ -657,83 +674,174 @@
         }
         function formatMonthLabel(ym) {
             const [y, m] = String(ym).split('-');
-            return `${MONTH_NAMES[(parseInt(m,10)||1)-1]} ${y}`;
+            const mi = Math.max(0, Math.min(11, (parseInt(m, 10) || 1) - 1));
+            return `${MONTH_NAMES[mi]} ${y}`;
         }
         function formatDate(d) {
-            if (!d) return '';
-            const p = d.split('-');
-            return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : d;
+            const s = String(d || '').trim();
+            if (!s) return '—';
+            const [y, m, day] = s.split('-');
+            return (y && m && day) ? `${day}.${m}.${y}` : s;
         }
-        function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-        function showToast(msg, type = 'ok', undoAction = null) {
-            const c = document.getElementById('toast-container');
+        function escapeHtml(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function getCatMeta(id) {
+            return EXPENSE_CATEGORIES.find(c => c.id === id) || EXPENSE_CATEGORIES[EXPENSE_CATEGORIES.length - 1];
+        }
+        function convertAmount(amount, from, to) {
+            const a = Number(amount) || 0;
+            const f = from || 'UAH', t = to || 'UAH';
+            if (f === t) return a;
+            const rates = state.rates || { USD: 41.5, EUR: 45.0, UAH: 1 };
+            const uah = f === 'UAH' ? a : a * (Number(rates[f]) || 1);
+            return t === 'UAH' ? uah : uah / (Number(rates[t]) || 1);
+        }
+        function formatMoney(amount, cur) {
+            const c = cur || state.currency || 'UAH';
+            const sym = CURRENCY_SYMBOLS[c] || '₴';
+            if (state.privacyMode) return `•••• ${sym}`;
+            const num = Number(amount) || 0;
+            const abs = Math.abs(num);
+            const formatted = abs.toLocaleString('ru-RU', { minimumFractionDigits: abs % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+            return `${num < 0 ? '−' : ''}${formatted} ${sym}`;
+        }
+        function showToast(message, type = 'ok', undoFn = null) {
+            const box = document.getElementById('toast-container');
+            if (!box) return;
             const el = document.createElement('div');
-            el.className = `pointer-events-auto flex items-center justify-between gap-3 px-3.5 py-2 rounded-lg text-xs font-medium shadow-lg ${type==='error'?'bg-expense text-white':'bg-slate-900 text-white dark:bg-white dark:text-slate-900'}`;
-            const span = document.createElement('span');
-            span.textContent = msg;
-            el.appendChild(span);
-            let timerId = null;
-            if (typeof undoAction === 'function') {
+            const colorCls = type === 'error'
+                ? 'bg-red-600 text-white'
+                : 'bg-slate-900 dark:bg-zinc-800 text-white border border-slate-700/60';
+            el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center justify-between gap-3 animate-fade ${colorCls}`;
+            const txt = document.createElement('span');
+            txt.textContent = message;
+            el.appendChild(txt);
+            if (typeof undoFn === 'function') {
                 const btn = document.createElement('button');
                 btn.type = 'button';
+                btn.className = 'shrink-0 px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 font-semibold underline-offset-2';
                 btn.textContent = 'Отменить';
-                btn.className = 'shrink-0 px-2 py-0.5 rounded bg-brand text-white text-[11px] font-semibold hover:bg-blue-700';
-                btn.onclick = () => {
-                    if (timerId) clearTimeout(timerId);
-                    el.remove();
-                    undoAction();
-                };
+                btn.onclick = () => { el.remove(); undoFn(); };
                 el.appendChild(btn);
             }
-            c.appendChild(el);
-            timerId = setTimeout(() => el.remove(), typeof undoAction === 'function' ? 5000 : 2400);
-        }
-        function convertAmount(amount, fromCur, toCur) {
-            const v = Number(amount) || 0;
-            if (fromCur === toCur) return v;
-            const r = { USD: state.rates.USD || 41.5, EUR: state.rates.EUR || 45.0, UAH: 1 };
-            return (v * (r[fromCur] || 1)) / (r[toCur] || 1);
-        }
-        function formatMoney(amount, cur = state.currency) {
-            if (state.privacyMode) return '••••';
-            return (Number(amount) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ' + (CURRENCY_SYMBOLS[cur] || '₴');
+            box.appendChild(el);
+            setTimeout(() => el.remove(), undoFn ? 5000 : 2800);
         }
         function guessExpenseCategory(title) {
             const raw = String(title || '').toLowerCase().trim();
             if (!raw) return 'other';
-            const rules = state.categoryRules || {};
-            if (rules[raw]) return rules[raw];
-            const clean = raw.replace(/[^a-zа-яёіїєґ0-9]+/gi, ' ').trim();
-            if (rules[clean]) return rules[clean];
-            for (const [key, cat] of Object.entries(rules)) {
-                if (key.length >= 4 && (raw.includes(key) || clean.includes(key))) return cat;
+            const normKey = raw.replace(/[^a-zа-яёіїєґ0-9]+/gi, ' ').trim();
+            if (state.categoryRules?.[normKey]) return state.categoryRules[normKey];
+            const dict = [
+                ['groceries', /атб|сільпо|сильпо|фора|ашан|novуs|novus|varus|варус|metro|метро|продукт|молоко|хлеб|хліб|яйц|мясо|овощ|фрукт|супермаркет|базар|рынок|ринок/i],
+                ['cafe', /кафе|кофе|кава|ресторан|піца|пицца|суши|суші|burger|мак|mcd|kfc|glovo|bolt food|обед|обід|завтрак|ужин|бар|паб|пекарн/i],
+                ['transport', /bolt|uber|uklon|такси|таксі|метро|автобус|маршрут|поезд|потяг|укрзалізн|азс|бензин|дизел|газ|wog|okko|окко|парк|сто|ремонт авто|мойка/i],
+                ['housing', /оренд|аренда|комунал|комм?унал|свет|світло|електрик|газ|вода|интернет|інтернет|жкг|осбб|квартплат/i],
+                ['health', /аптек|ліки|лекарств|врач|лікар|клиник|клінік|стоматолог|анализ|аналіз|спорт|зал|фитнес|фітнес|мед/i],
+                ['shopping', /rozetka|розетка|eva|єва|prostor|zara|h&m|одежд|одяг|обувь|взутт|техник|технік|телефон|подар|покуп|магазин|ikea|jysk|епіцентр|эпицентр/i],
+                ['fun', /кино|кіно|netflix|spotify|youtube|apple|steam|игр|ігри|концерт|подписк|підписк|театр|отдых|відпочин|подорож/i]
+            ];
+            for (const [cat, re] of dict) {
+                if (re.test(raw)) return cat;
             }
-            const t = raw;
-            if (/(атб|сильпо|фора|маркет|продукт|nov|novus|свиняч|гуляш|яловичин|куряч|філе|кальм|риб|лосос|сир|молок|хліб|овоч|фрукт|смуг|суш|flint|сухар|чіпс|горіх|батон|яйц|масл|ковбас|сметан|кефір|круп|рис|макарон|цукор|сіль|олія)/.test(t)) return 'groceries';
-            if (/(кофе|кава|обед|кафе|пицца|суши|glovo|bolt food|бургер|шаурм|чай|круасан|донат)/.test(t)) return 'cafe';
-            if (/(bolt|uber|такси|метро|проезд|укрзалізниц|бензин|дизель|азс|парков|квіт)/.test(t)) return 'transport';
-            if (/(комунал|свет|газ|аренда|интернет|оренда|електро|вода)/.test(t)) return 'housing';
-            if (/(rozetka|одежд|покупк|zara|hm|пакет|карта|банку|сумк|єва|eva|prostor|аврор)/.test(t)) return 'shopping';
-            if (/(аптек|врач|клиник|стомат|ліки|таблет|крапл|мазь)/.test(t)) return 'health';
-            if (/(кино|игра|steam|подпис|netflix|пив|балтик|алко|вино|пиво|коктейл)/.test(t)) return 'fun';
             return 'other';
         }
         function learnCategoryRule(title, category) {
-            const clean = String(title || '').toLowerCase().replace(/[^a-zа-яёіїєґ0-9]+/gi, ' ').trim();
-            if (!clean || clean.length < 3 || !category || category === 'other') return;
-            state.categoryRules = { ...(state.categoryRules || {}), [clean]: category };
+            if (!title || !category || category === 'other') return;
+            const normKey = String(title).toLowerCase().replace(/[^a-zа-яёіїєґ0-9]+/gi, ' ').trim();
+            if (normKey.length >= 2) {
+                state.categoryRules = state.categoryRules || {};
+                state.categoryRules[normKey] = category;
+            }
         }
-        function getCatMeta(id) { return EXPENSE_CATEGORIES.find(c => c.id === id) || EXPENSE_CATEGORIES[EXPENSE_CATEGORIES.length - 1]; }
         async function computeImageHash(base64Data) {
             try {
-                if (!window.crypto?.subtle || !base64Data) return '';
-                const bin = atob(base64Data);
-                const bytes = new Uint8Array(bin.length);
-                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-                const digest = await crypto.subtle.digest('SHA-256', bytes);
+                const sample = String(base64Data || '').slice(0, 200000);
+                const buf = new TextEncoder().encode(sample);
+                const digest = await crypto.subtle.digest('SHA-256', buf);
                 return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
             } catch (_) {
                 return '';
+            }
+        }
+        function deleteOperation(id) {
+            const idx = state.operations.findIndex(o => o.id === id);
+            if (idx === -1) return;
+            const removed = state.operations[idx];
+            state.operations = state.operations.filter(o => o.id !== id);
+            saveState(); renderAll();
+            showToast('Операция удалена', 'ok', () => {
+                if (!state.operations.some(o => o.id === removed.id)) {
+                    state.operations.splice(Math.min(idx, state.operations.length), 0, removed);
+                    saveState(); renderAll(); showToast('Операция восстановлена');
+                }
+            });
+        }
+
+        function toggleShowAllRecentOps() {
+            showAllRecentOps = !showAllRecentOps;
+            renderRecentOperations();
+        }
+
+        function renderRecentOperations() {
+            const listEl = document.getElementById('recent-ops-list');
+            const subEl = document.getElementById('recent-ops-subtitle');
+            const wrapEl = document.getElementById('recent-ops-toggle-wrap');
+            const btnEl = document.getElementById('recent-ops-toggle-btn');
+            if (!listEl) return;
+
+            const sorted = [...(state.operations || [])].sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.id || '').localeCompare(String(a.id || '')));
+            const total = sorted.length;
+            const limit = showAllRecentOps ? total : 5;
+            const visible = sorted.slice(0, limit);
+
+            if (subEl) {
+                subEl.textContent = total ? `Пополнения, доходы и выплаты · показано ${visible.length} из ${total}` : 'Пополнения, доходы и выплаты';
+            }
+            if (!total) {
+                listEl.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">Операций пока нет</div>';
+                wrapEl?.classList.add('hidden');
+                return;
+            }
+
+            listEl.innerHTML = visible.map(op => {
+                const isIncome = op.type === 'income';
+                const isPayout = op.type === 'payout';
+                const icon = isIncome ? 'trending-up' : (isPayout ? 'arrow-up-right' : 'arrow-down-left');
+                const badgeCls = isIncome
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 text-income'
+                    : (isPayout ? 'bg-amber-50 dark:bg-amber-500/15 text-payout' : 'bg-blue-50 dark:bg-blue-500/15 text-brand');
+                const amountCls = isIncome ? 'text-income' : (isPayout ? 'text-payout' : 'text-brand');
+                const sign = isPayout ? '−' : '+';
+                const typeLabel = isIncome ? 'Доход / %' : (isPayout ? 'Выплата' : 'Пополнение');
+                return `<div class="py-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-8 h-8 rounded-lg ${badgeCls} flex items-center justify-center shrink-0">
+                            <i data-lucide="${icon}" class="w-4 h-4"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-sm font-medium truncate">${escapeHtml(op.note || typeLabel)}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-zinc-400">${formatDate(op.date)} · ${typeLabel}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <span class="text-sm font-semibold tabular-nums ${amountCls} mr-1.5">${sign}${formatMoney(op.amount, op.currency || 'UAH')}</span>
+                        <button onclick="openOpModal('${op.id}')" title="Редактировать" class="p-1.5 rounded-lg text-slate-400 hover:text-brand hover:bg-slate-100 dark:hover:bg-zinc-800 transition">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="deleteOperation('${op.id}')" title="Удалить" class="p-1.5 rounded-lg text-slate-400 hover:text-expense hover:bg-red-50 dark:hover:bg-red-950/30 transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            if (total > 5 && wrapEl && btnEl) {
+                wrapEl.classList.remove('hidden');
+                btnEl.textContent = showAllRecentOps ? 'Свернуть список' : `Показать все операции (${total})`;
+            } else {
+                wrapEl?.classList.add('hidden');
             }
         }
         function loadOcrCache() {
@@ -1180,7 +1288,6 @@
             }
             saveState(); closeOpModal(); renderAll();
         }
-        function deleteOperation(id) { state.operations = state.operations.filter(o => o.id !== id); saveState(); renderAll(); }
 
         function openGoalModal() {
             const g = state.goal;
@@ -1276,32 +1383,6 @@
             document.getElementById('dep-calc-total').textContent = formatMoney(amt + net, cur);
             document.getElementById('dep-calc-profit').textContent = '+' + formatMoney(net, cur);
             document.getElementById('dep-calc-monthly').textContent = '+' + formatMoney(months > 0 ? net / months : 0, cur);
-        }
-        function syncDepositCalcInputs() {
-            const dc = state.depositCalc || { amount: 0, rate: 0, months: 0, tax: true };
-            const amtEl = document.getElementById('dep-calc-amount');
-            const rateEl = document.getElementById('dep-calc-rate');
-            const monthsEl = document.getElementById('dep-calc-months');
-            const taxEl = document.getElementById('dep-calc-tax');
-            if (amtEl) amtEl.value = Number(dc.amount) || 0;
-            if (rateEl) rateEl.value = Number(dc.rate) || 0;
-            if (monthsEl) monthsEl.value = Math.max(0, Number(dc.months) || 0);
-            if (taxEl) taxEl.checked = dc.tax !== undefined ? Boolean(dc.tax) : true;
-        }
-        function updateDepositCalc(persist = false) {
-            const amt = Math.max(0, parseFloat(document.getElementById('dep-calc-amount')?.value)||0);
-            const rate = Math.max(0, parseFloat(document.getElementById('dep-calc-rate')?.value)||0);
-            const months = Math.max(0, parseInt(document.getElementById('dep-calc-months')?.value,10)||0);
-            const tax = document.getElementById('dep-calc-tax')?.checked ?? true;
-            if (persist) {
-                state.depositCalc = { amount: amt, rate, months, tax };
-                saveState();
-            }
-            const gross = months > 0 ? amt * (rate/100) * (months/12) : 0;
-            const net = gross * (tax ? 0.77 : 1);
-            document.getElementById('dep-calc-total').textContent = formatMoney(amt + net);
-            document.getElementById('dep-calc-profit').textContent = '+' + formatMoney(net);
-            document.getElementById('dep-calc-monthly').textContent = '+' + formatMoney(months > 0 ? net / months : 0);
         }
 
         function renderOverviewChart() {
@@ -1414,6 +1495,7 @@
             renderOverviewChart();
             renderExpenseCategoryBreakdown();
             renderMonthlyHistory();
+            renderRecentOperations();
             renderExpensesList();
             if (window.lucide) lucide.createIcons();
         }
