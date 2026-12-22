@@ -173,9 +173,6 @@
                         <button onclick="openOpModal()" class="py-2 px-3.5 rounded-lg bg-brand hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i> Операция
                         </button>
-                        <button onclick="switchTab('expenses')" class="py-2 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-semibold flex items-center gap-1.5">
-                            <i data-lucide="minus-circle" class="w-3.5 h-3.5 text-expense"></i> Трата
-                        </button>
                     </div>
                 </div>
             </div>
@@ -196,7 +193,7 @@
                         </div>
                         <div>
                             <label class="block text-[11px] text-slate-500 mb-1">Ставка (%)</label>
-                            <input type="number" id="dep-calc-rate" value="0" min="0" max="100" step="0.5" oninput="updateDepositCalc(true)" class="input-field w-full px-3 py-2 text-sm font-semibold tabular-nums">
+                            <input type="text" inputmode="decimal" id="dep-calc-rate" value="0" oninput="handleDepositRateInput(this)" onblur="normalizeDepositRateInput(this)" class="input-field w-full px-3 py-2 text-sm font-semibold tabular-nums">
                         </div>
                         <div>
                             <label class="block text-[11px] text-slate-500 mb-1">Срок (мес)</label>
@@ -345,42 +342,6 @@
             </div>
         </section>
 
-        <section id="view-operations" class="hidden space-y-5 animate-fade">
-            <div class="card p-5">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
-                    <div>
-                        <h2 class="text-base font-bold">Журнал операций</h2>
-                        <p class="text-xs text-slate-500 dark:text-zinc-400">Депозиты, доходы и выплаты · Найдено: <span id="ops-count" class="font-semibold">0</span></p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <input type="text" id="ops-search" oninput="renderOperationsTable()" placeholder="Поиск..." class="input-field px-3 py-1.5 text-sm">
-                        <select id="ops-filter-type" onchange="renderOperationsTable()" class="input-field px-3 py-1.5 text-sm">
-                            <option value="all">Все типы</option>
-                            <option value="deposit">Пополнения</option>
-                            <option value="income">Доходы / %</option>
-                            <option value="payout">Выплаты</option>
-                        </select>
-                        <button onclick="exportOperationsCSV()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-xs font-semibold">CSV</button>
-                        <button onclick="openOpModal()" class="py-1.5 px-4 rounded-[10px] bg-brand text-white text-sm font-semibold">+ Добавить</button>
-                    </div>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[560px] text-sm">
-                        <thead>
-                            <tr class="border-b border-slate-200 dark:border-zinc-800 text-[11px] uppercase text-slate-500">
-                                <th class="py-2.5 px-2">Дата</th>
-                                <th class="py-2.5 px-2">Тип</th>
-                                <th class="py-2.5 px-2">Описание</th>
-                                <th class="py-2.5 px-2 text-right">Сумма</th>
-                                <th class="py-2.5 px-2 text-right">Действия</th>
-                            </tr>
-                        </thead>
-                        <tbody id="ops-table-body" class="divide-y divide-slate-100 dark:divide-zinc-800/70"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
         <section id="view-settings" class="hidden space-y-5 animate-fade">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div class="card p-5 space-y-4">
@@ -423,6 +384,35 @@
         <button onclick="switchTab('expenses')" data-tab="expenses" class="mob-nav-btn flex flex-col items-center gap-0.5 text-[10px]"><i data-lucide="shopping-bag" class="w-5 h-5"></i><span>Траты</span></button>
         <button onclick="switchTab('settings')" data-tab="settings" class="mob-nav-btn flex flex-col items-center gap-0.5 text-[10px]"><i data-lucide="settings" class="w-5 h-5"></i><span>Ещё</span></button>
     </nav>
+
+    <div id="exp-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50">
+        <div class="card max-w-md w-full p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold">Редактировать трату</h3>
+                <button onclick="closeEditExpenseModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="exp-edit-form" onsubmit="handleSaveEditExpense(event)" class="space-y-3">
+                <input type="hidden" id="exp-edit-id">
+                <input type="text" id="exp-edit-title" required placeholder="Название" class="input-field w-full px-3 py-2 text-sm">
+                <div class="grid grid-cols-3 gap-3">
+                    <input type="number" id="exp-edit-amount" step="0.01" min="0.01" required placeholder="Сумма" class="input-field col-span-2 px-3 py-2 text-sm font-semibold tabular-nums">
+                    <select id="exp-edit-currency" class="input-field px-2.5 py-2 text-sm">
+                        <option value="UAH">UAH</option>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <select id="exp-edit-category" class="input-field px-2.5 py-2 text-sm"></select>
+                    <input type="date" id="exp-edit-date" required class="input-field px-3 py-2 text-sm">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeEditExpenseModal()" class="flex-1 py-2 rounded-lg bg-slate-100 dark:bg-zinc-800 text-sm font-semibold">Отмена</button>
+                    <button type="submit" class="flex-1 py-2 rounded-lg bg-brand text-white text-sm font-semibold">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <div id="import-review-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
         <div class="card max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl animate-fade overflow-hidden">
@@ -588,6 +578,7 @@
 
     <script>
         const STORAGE_KEY = 'fintrack_clean_v5_uah';
+        const OCR_CACHE_KEY = 'fintrack_ocr_cache_v1';
         const RECEIPT_PROXY_URL = 'https://fintrack-receipt.vladnovokhatskyu2001.workers.dev';
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyB4AbJkzUDiXdgrV4ZmBAq2-NuPynYuwjE",
@@ -619,11 +610,11 @@
             rates: { USD: 41.5, EUR: 45.0, UAH: 1, updatedAt: 0 },
             goal: { title: 'Подушка безопасности', target: 400000, currency: 'UAH', linked: true, manualAmount: 0 },
             categoryRules: {},
-            ocrCache: {},
-            depositCalc: { amount: 0, rate: 0, months: 0, tax: true },
+            depositCalc: { amount: 0, rate: 0, months: 0, tax: true, currency: 'UAH' },
             expenseTemplates: [],
             operations: [], expenses: []
         };
+        let ocrCache = {};
         let overviewChart = null, expensesChart = null, isCategoryManual = false, pendingReviewItems = [];
         let fbAuth = null, fbDb = null, currentUser = null, unsubscribeSnapshot = null, isApplyingRemote = false, modalAuthMode = 'login';
         let nbuIntervalId = null;
@@ -674,11 +665,28 @@
             return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : d;
         }
         function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-        function showToast(msg, type = 'ok') {
+        function showToast(msg, type = 'ok', undoAction = null) {
             const c = document.getElementById('toast-container');
             const el = document.createElement('div');
-            el.className = `px-3.5 py-2 rounded-lg text-xs font-medium shadow-lg ${type==='error'?'bg-expense text-white':'bg-slate-900 text-white dark:bg-white dark:text-slate-900'}`;
-            el.textContent = msg; c.appendChild(el); setTimeout(() => el.remove(), 2400);
+            el.className = `pointer-events-auto flex items-center justify-between gap-3 px-3.5 py-2 rounded-lg text-xs font-medium shadow-lg ${type==='error'?'bg-expense text-white':'bg-slate-900 text-white dark:bg-white dark:text-slate-900'}`;
+            const span = document.createElement('span');
+            span.textContent = msg;
+            el.appendChild(span);
+            let timerId = null;
+            if (typeof undoAction === 'function') {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = 'Отменить';
+                btn.className = 'shrink-0 px-2 py-0.5 rounded bg-brand text-white text-[11px] font-semibold hover:bg-blue-700';
+                btn.onclick = () => {
+                    if (timerId) clearTimeout(timerId);
+                    el.remove();
+                    undoAction();
+                };
+                el.appendChild(btn);
+            }
+            c.appendChild(el);
+            timerId = setTimeout(() => el.remove(), typeof undoAction === 'function' ? 5000 : 2400);
         }
         function convertAmount(amount, fromCur, toCur) {
             const v = Number(amount) || 0;
@@ -728,31 +736,49 @@
                 return '';
             }
         }
+        function loadOcrCache() {
+            try {
+                const raw = localStorage.getItem(OCR_CACHE_KEY);
+                ocrCache = raw ? JSON.parse(raw) : {};
+                if (!ocrCache || typeof ocrCache !== 'object') ocrCache = {};
+            } catch (_) {
+                ocrCache = {};
+            }
+        }
+        function saveOcrCache() {
+            try { localStorage.setItem(OCR_CACHE_KEY, JSON.stringify(ocrCache)); } catch (_) {}
+        }
         function saveOcrCacheEntry(hash, items) {
             if (!hash || !Array.isArray(items) || !items.length) return;
-            const entries = Object.entries(state.ocrCache || {});
+            const entries = Object.entries(ocrCache || {});
             entries.push([hash, { items: items.slice(0, 50), savedAt: Date.now() }]);
             if (entries.length > 60) entries.splice(0, entries.length - 60);
-            state.ocrCache = Object.fromEntries(entries);
+            ocrCache = Object.fromEntries(entries);
+            saveOcrCache();
         }
 
         function loadState() {
+            loadOcrCache();
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const p = JSON.parse(raw);
+                    if (p.ocrCache && typeof p.ocrCache === 'object') {
+                        ocrCache = { ...p.ocrCache, ...ocrCache };
+                        saveOcrCache();
+                    }
+                    const { ocrCache: _ignored, ...rest } = p;
                     state = {
-                        ...state, ...p,
-                        monthlyBudgetCurrency: ['UAH','USD','EUR'].includes(p.monthlyBudgetCurrency) ? p.monthlyBudgetCurrency : (state.monthlyBudgetCurrency || 'UAH'),
-                        rates: { ...state.rates, ...(p.rates || {}) },
-                        goal: { ...state.goal, ...(p.goal || {}) },
-                        categoryRules: { ...(state.categoryRules || {}), ...(p.categoryRules || {}) },
-                        ocrCache: { ...(state.ocrCache || {}), ...(p.ocrCache || {}) },
-                        depositCalc: { amount: 0, rate: 0, months: 0, tax: true, ...(state.depositCalc || {}), ...(p.depositCalc || {}) },
-                        monthlyArchives: p.monthlyArchives || {},
-                        expenseTemplates: Array.isArray(p.expenseTemplates) ? p.expenseTemplates : [],
-                        operations: Array.isArray(p.operations) ? p.operations : [],
-                        expenses: Array.isArray(p.expenses) ? p.expenses : []
+                        ...state, ...rest,
+                        monthlyBudgetCurrency: ['UAH','USD','EUR'].includes(rest.monthlyBudgetCurrency) ? rest.monthlyBudgetCurrency : (state.monthlyBudgetCurrency || 'UAH'),
+                        rates: { ...state.rates, ...(rest.rates || {}) },
+                        goal: { ...state.goal, ...(rest.goal || {}) },
+                        categoryRules: { ...(state.categoryRules || {}), ...(rest.categoryRules || {}) },
+                        depositCalc: { amount: 0, rate: 0, months: 0, tax: true, currency: 'UAH', ...(state.depositCalc || {}), ...(rest.depositCalc || {}) },
+                        monthlyArchives: rest.monthlyArchives || {},
+                        expenseTemplates: Array.isArray(rest.expenseTemplates) ? rest.expenseTemplates : [],
+                        operations: Array.isArray(rest.operations) ? rest.operations : [],
+                        expenses: Array.isArray(rest.expenses) ? rest.expenses : []
                     };
                 }
             } catch (_) {}
@@ -767,8 +793,9 @@
             if (!currentUser || !fbDb) return;
             setSyncStatus('syncing', 'Сохранение...');
             try {
+                const { ocrCache: _omit, ...cloudState } = state;
                 await fbDb.collection('users').doc(currentUser.uid).collection('fintrack').doc('state_v4')
-                    .set({ ...state, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                    .set({ ...cloudState, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
                 setSyncStatus('synced', 'Firebase');
                 if (notify) showToast('Сохранено на сервере');
             } catch (_) {
@@ -838,7 +865,7 @@
             unsubscribeSnapshot = ref.onSnapshot(snap => {
                 if (snap.exists) {
                     isApplyingRemote = true;
-                    const d = snap.data() || {};
+                    const { ocrCache: _ignored, ...d } = snap.data() || {};
                     state = {
                         ...state,
                         ...d,
@@ -846,8 +873,7 @@
                         rates: { ...state.rates, ...(d.rates || {}) },
                         goal: { ...state.goal, ...(d.goal || {}) },
                         categoryRules: { ...(state.categoryRules || {}), ...(d.categoryRules || {}) },
-                        ocrCache: { ...(state.ocrCache || {}), ...(d.ocrCache || {}) },
-                        depositCalc: { amount: 0, rate: 0, months: 0, tax: true, ...(state.depositCalc || {}), ...(d.depositCalc || {}) },
+                        depositCalc: { amount: 0, rate: 0, months: 0, tax: true, currency: 'UAH', ...(state.depositCalc || {}), ...(d.depositCalc || {}) },
                         expenseTemplates: Array.isArray(d.expenseTemplates) ? d.expenseTemplates : state.expenseTemplates,
                         operations: Array.isArray(d.operations) ? d.operations : state.operations,
                         expenses: Array.isArray(d.expenses) ? d.expenses : state.expenses,
@@ -939,7 +965,22 @@
             document.querySelectorAll('.nav-btn').forEach(b => b.className = b.dataset.tab===tab ? 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 dark:bg-blue-500/15 text-brand' : 'nav-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-zinc-400');
             document.querySelectorAll('.mob-nav-btn').forEach(b => b.className = b.dataset.tab===tab ? 'mob-nav-btn flex flex-col items-center gap-0.5 text-[10px] font-semibold text-brand' : 'mob-nav-btn flex flex-col items-center gap-0.5 text-[10px] text-slate-500');
         }
-        function setCurrency(c) { state.currency = c; saveState(); renderAll(); }
+        function setCurrency(c) {
+            const prevCur = state.currency || 'UAH';
+            state.currency = c;
+            const dc = state.depositCalc || { amount: 0, rate: 0, months: 0, tax: true, currency: prevCur };
+            const baseCur = ['UAH','USD','EUR'].includes(dc.currency) ? dc.currency : prevCur;
+            const amtEl = document.getElementById('dep-calc-amount');
+            const rawAmt = amtEl ? (parseFloat(amtEl.value) || 0) : (Number(dc.amount) || 0);
+            if (rawAmt > 0 && baseCur !== c) {
+                const converted = Number(convertAmount(rawAmt, baseCur, c).toFixed(2));
+                if (amtEl) amtEl.value = converted;
+                state.depositCalc = { ...dc, amount: converted, currency: c };
+            } else {
+                state.depositCalc = { ...dc, amount: rawAmt, currency: c };
+            }
+            saveState(); renderAll();
+        }
         function setChartCurrency(c) { state.chartCurrency = c; saveState(); renderOverviewChart(); }
         function toggleTheme() { state.theme = state.theme==='dark'?'light':'dark'; applyTheme(); saveState(); renderOverviewChart(); }
         function applyTheme() { document.documentElement.classList.toggle('dark', state.theme==='dark'); document.documentElement.classList.toggle('light', state.theme!=='dark'); }
@@ -1010,7 +1051,51 @@
             isCategoryManual = false;
             saveState(); renderAll(); showToast('Трата добавлена');
         }
-        function deleteExpense(id) { state.expenses = state.expenses.filter(x => x.id !== id); saveState(); renderAll(); }
+        function openEditExpenseModal(id) {
+            const ex = state.expenses.find(x => x.id === id);
+            if (!ex) return;
+            document.getElementById('exp-edit-id').value = ex.id;
+            document.getElementById('exp-edit-title').value = ex.title || '';
+            document.getElementById('exp-edit-amount').value = ex.amount;
+            document.getElementById('exp-edit-currency').value = ['UAH','USD','EUR'].includes(ex.currency) ? ex.currency : 'UAH';
+            document.getElementById('exp-edit-category').value = ex.category || 'other';
+            document.getElementById('exp-edit-date').value = ex.date || getTodayISO();
+            document.getElementById('exp-edit-modal')?.classList.replace('hidden','flex');
+        }
+        function closeEditExpenseModal() {
+            document.getElementById('exp-edit-modal')?.classList.replace('flex','hidden');
+        }
+        function handleSaveEditExpense(e) {
+            e.preventDefault();
+            const id = document.getElementById('exp-edit-id').value;
+            const idx = state.expenses.findIndex(x => x.id === id);
+            if (idx === -1) return closeEditExpenseModal();
+            const title = document.getElementById('exp-edit-title').value.trim();
+            const category = document.getElementById('exp-edit-category').value;
+            state.expenses[idx] = {
+                ...state.expenses[idx],
+                title,
+                amount: parseFloat(document.getElementById('exp-edit-amount').value) || 0,
+                currency: document.getElementById('exp-edit-currency').value || 'UAH',
+                category,
+                date: document.getElementById('exp-edit-date').value || getTodayISO()
+            };
+            learnCategoryRule(title, category);
+            saveState(); closeEditExpenseModal(); renderAll(); showToast('Трата обновлена');
+        }
+        function deleteExpense(id) {
+            const idx = state.expenses.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            const removed = state.expenses[idx];
+            state.expenses = state.expenses.filter(x => x.id !== id);
+            saveState(); renderAll();
+            showToast('Трата удалена', 'ok', () => {
+                if (!state.expenses.some(x => x.id === removed.id)) {
+                    state.expenses.splice(Math.min(idx, state.expenses.length), 0, removed);
+                    saveState(); renderAll(); showToast('Трата восстановлена');
+                }
+            });
+        }
         function repeatExpense(id) {
             const ex = state.expenses.find(x => x.id === id);
             if (!ex) return;
@@ -1045,7 +1130,7 @@
                         const meta = getCatMeta(ex.category);
                         return `<div class="py-2 flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${meta.color}"></span><div class="truncate text-sm font-medium">${escapeHtml(ex.title)} <span class="text-[11px] text-slate-400 font-normal">· ${meta.label}</span></div></div>
-                            <div class="flex items-center gap-1 shrink-0"><span class="text-sm font-semibold tabular-nums text-expense mr-1">−${formatMoney(ex.amount, ex.currency)}</span><button onclick="repeatExpense('${ex.id}')" title="Повторить" class="p-1 text-slate-400 hover:text-brand"><i data-lucide="copy-plus" class="w-4 h-4"></i></button><button onclick="deleteExpense('${ex.id}')" title="Удалить" class="p-1 text-slate-400 hover:text-expense"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>
+                            <div class="flex items-center gap-1 shrink-0"><span class="text-sm font-semibold tabular-nums text-expense mr-1">−${formatMoney(ex.amount, ex.currency)}</span><button onclick="openEditExpenseModal('${ex.id}')" title="Редактировать" class="p-1 text-slate-400 hover:text-brand"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="repeatExpense('${ex.id}')" title="Повторить" class="p-1 text-slate-400 hover:text-brand"><i data-lucide="copy-plus" class="w-4 h-4"></i></button><button onclick="deleteExpense('${ex.id}')" title="Удалить" class="p-1 text-slate-400 hover:text-expense"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>
                         </div>`;
                     }).join('')}</div>
                 </div>`;
@@ -1137,8 +1222,60 @@
         function fillDepositCalcFromSaved() {
             let dep=0,inc=0,pay=0;
             state.operations.forEach(o=>{const a=convertAmount(o.amount,o.currency,state.currency);if(o.type==='deposit')dep+=a;else if(o.type==='income')inc+=a;else pay+=a;});
-            document.getElementById('dep-calc-amount').value = Math.max(0, Math.round(dep+inc-pay));
+            const amt = Math.max(0, Math.round(dep+inc-pay));
+            document.getElementById('dep-calc-amount').value = amt;
+            state.depositCalc = { ...(state.depositCalc || {}), amount: amt, currency: state.currency };
             updateDepositCalc(true);
+        }
+        function parseDecimalInput(raw) {
+            const cleaned = String(raw ?? '').replace(',', '.').replace(/[^0-9.]/g, '');
+            const parts = cleaned.split('.');
+            const normalized = parts.length > 1 ? parts[0] + '.' + parts.slice(1).join('') : parts[0];
+            const num = parseFloat(normalized);
+            return Number.isFinite(num) ? num : 0;
+        }
+        function handleDepositRateInput(el) {
+            if (!el) return;
+            const filtered = el.value.replace(',', '.').replace(/[^0-9.]/g, '');
+            const firstDot = filtered.indexOf('.');
+            const sanitized = firstDot === -1
+                ? filtered
+                : filtered.slice(0, firstDot + 1) + filtered.slice(firstDot + 1).replace(/\./g, '');
+            if (el.value !== sanitized) el.value = sanitized;
+            updateDepositCalc(true);
+        }
+        function normalizeDepositRateInput(el) {
+            if (!el) return;
+            const clamped = Math.min(100, Math.max(0, parseDecimalInput(el.value)));
+            el.value = String(clamped);
+            updateDepositCalc(true);
+        }
+        function syncDepositCalcInputs() {
+            const dc = state.depositCalc || { amount: 0, rate: 0, months: 0, tax: true, currency: state.currency };
+            const amtEl = document.getElementById('dep-calc-amount');
+            const rateEl = document.getElementById('dep-calc-rate');
+            const monthsEl = document.getElementById('dep-calc-months');
+            const taxEl = document.getElementById('dep-calc-tax');
+            if (amtEl) amtEl.value = Number(dc.amount) || 0;
+            if (rateEl) rateEl.value = String(Number(dc.rate) || 0);
+            if (monthsEl) monthsEl.value = Math.max(0, Number(dc.months) || 0);
+            if (taxEl) taxEl.checked = dc.tax !== undefined ? Boolean(dc.tax) : true;
+        }
+        function updateDepositCalc(persist = false) {
+            const amt = Math.max(0, parseFloat(document.getElementById('dep-calc-amount')?.value)||0);
+            const rate = Math.min(100, Math.max(0, parseDecimalInput(document.getElementById('dep-calc-rate')?.value)));
+            const months = Math.max(0, parseInt(document.getElementById('dep-calc-months')?.value,10)||0);
+            const tax = document.getElementById('dep-calc-tax')?.checked ?? true;
+            const cur = state.currency || 'UAH';
+            if (persist) {
+                state.depositCalc = { amount: amt, rate, months, tax, currency: cur };
+                saveState();
+            }
+            const gross = months > 0 ? amt * (rate/100) * (months/12) : 0;
+            const net = gross * (tax ? 0.77 : 1);
+            document.getElementById('dep-calc-total').textContent = formatMoney(amt + net, cur);
+            document.getElementById('dep-calc-profit').textContent = '+' + formatMoney(net, cur);
+            document.getElementById('dep-calc-monthly').textContent = '+' + formatMoney(months > 0 ? net / months : 0, cur);
         }
         function syncDepositCalcInputs() {
             const dc = state.depositCalc || { amount: 0, rate: 0, months: 0, tax: true };
@@ -1440,7 +1577,7 @@
             try {
                 const { mimeType, base64Data } = isPdf ? await prepareReceiptPDF(file) : await prepareReceiptImage(file);
                 const imgHash = await computeImageHash(base64Data);
-                const cached = imgHash && state.ocrCache?.[imgHash];
+                const cached = imgHash && ocrCache?.[imgHash];
                 if (cached && Array.isArray(cached.items) && cached.items.length) {
                     st.textContent = `Из кэша (0 запросов к ИИ) · Строк: ${cached.items.length}`;
                     openImportReviewModal(cached.items, `${file.name} · кэш`);
@@ -1500,17 +1637,21 @@
             r.onload = () => {
                 try {
                     const p = JSON.parse(r.result);
+                    if (p.ocrCache && typeof p.ocrCache === 'object') {
+                        ocrCache = { ...p.ocrCache, ...ocrCache };
+                        saveOcrCache();
+                    }
+                    const { ocrCache: _ignored, ...rest } = p;
                     state = {
-                        ...state, ...p,
-                        monthlyBudgetCurrency: ['UAH','USD','EUR'].includes(p.monthlyBudgetCurrency) ? p.monthlyBudgetCurrency : (state.monthlyBudgetCurrency || 'UAH'),
-                        rates: { ...state.rates, ...(p.rates || {}) },
-                        goal: { ...state.goal, ...(p.goal || {}) },
-                        categoryRules: { ...(state.categoryRules || {}), ...(p.categoryRules || {}) },
-                        ocrCache: { ...(state.ocrCache || {}), ...(p.ocrCache || {}) },
-                        monthlyArchives: p.monthlyArchives || {},
-                        expenseTemplates: Array.isArray(p.expenseTemplates) ? p.expenseTemplates : [],
-                        operations: Array.isArray(p.operations) ? p.operations : [],
-                        expenses: Array.isArray(p.expenses) ? p.expenses : []
+                        ...state, ...rest,
+                        monthlyBudgetCurrency: ['UAH','USD','EUR'].includes(rest.monthlyBudgetCurrency) ? rest.monthlyBudgetCurrency : (state.monthlyBudgetCurrency || 'UAH'),
+                        rates: { ...state.rates, ...(rest.rates || {}) },
+                        goal: { ...state.goal, ...(rest.goal || {}) },
+                        categoryRules: { ...(state.categoryRules || {}), ...(rest.categoryRules || {}) },
+                        monthlyArchives: rest.monthlyArchives || {},
+                        expenseTemplates: Array.isArray(rest.expenseTemplates) ? rest.expenseTemplates : [],
+                        operations: Array.isArray(rest.operations) ? rest.operations : [],
+                        expenses: Array.isArray(rest.expenses) ? rest.expenses : []
                     };
                     saveState(); syncSettingsInputs(); renderTemplates(); renderAll(); showToast('Импортировано');
                 } catch (_) { showToast('Ошибка JSON','error'); }
@@ -1564,8 +1705,10 @@
 
         window.onload = function() {
             loadState(); applyTheme(); checkMonthRollover();
-            document.getElementById('exp-category').innerHTML = EXPENSE_CATEGORIES.map(c=>`<option value="${c.id}">${c.label}</option>`).join('');
-            document.getElementById('exp-filter-cat').innerHTML = `<option value="all">Все категории</option>` + EXPENSE_CATEGORIES.map(c=>`<option value="${c.id}">${c.label}</option>`).join('');
+            const catOpts = EXPENSE_CATEGORIES.map(c=>`<option value="${c.id}">${c.label}</option>`).join('');
+            document.getElementById('exp-category').innerHTML = catOpts;
+            document.getElementById('exp-edit-category').innerHTML = catOpts;
+            document.getElementById('exp-filter-cat').innerHTML = `<option value="all">Все категории</option>` + catOpts;
             document.getElementById('exp-date').value = getTodayISO();
             syncSettingsInputs();
             renderTemplates(); switchTab('overview'); renderAll(); initFirebase(); startNBUAutoRefresh();
