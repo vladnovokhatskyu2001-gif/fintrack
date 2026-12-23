@@ -150,16 +150,22 @@
 
             <div class="card p-5 space-y-4">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="flex-1">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Цель по накоплениям</span>
-                            <button onclick="openGoalModal()" class="text-xs font-medium text-brand hover:underline flex items-center gap-1">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Изменить
-                            </button>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">Цели по накоплениям</span>
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="openGoalModal()" class="text-xs font-medium text-brand hover:underline flex items-center gap-1">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Изменить
+                                </button>
+                                <button type="button" onclick="openGoalModal(true)" class="text-xs font-medium text-income hover:underline flex items-center gap-1">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Цель
+                                </button>
+                            </div>
                         </div>
+                        <div id="goals-tabs" class="flex flex-wrap items-center gap-1.5 mb-3"></div>
                         <div class="flex items-baseline justify-between gap-3">
-                            <h3 id="goal-title-display" class="text-base font-bold">Подушка безопасности</h3>
-                            <span id="goal-percent-display" class="text-sm font-bold tabular-nums text-income">0%</span>
+                            <h3 id="goal-title-display" class="text-base font-bold truncate">Подушка безопасности</h3>
+                            <span id="goal-percent-display" class="text-sm font-bold tabular-nums text-income shrink-0">0%</span>
                         </div>
                         <div class="mt-2.5 w-full h-2.5 rounded-full bg-slate-100 dark:bg-zinc-800 overflow-hidden flex">
                             <div id="goal-progress-bar" class="h-full bg-income transition-all duration-500" style="width:0%"></div>
@@ -502,11 +508,12 @@
     <div id="goal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50">
         <div class="card max-w-md w-full p-5 space-y-3">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold">Редактировать цель</h3>
+                <h3 id="goal-modal-title" class="text-base font-bold">Редактировать цель</h3>
                 <button onclick="closeGoalModal()"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form onsubmit="handleSaveGoal(event)" class="space-y-3">
-                <input type="text" id="goal-input-title" required placeholder="Название цели" class="input-field w-full px-3 py-2 text-sm">
+                <input type="hidden" id="goal-edit-id">
+                <input type="text" id="goal-input-title" required placeholder="Название цели (например, Отпуск)" class="input-field w-full px-3 py-2 text-sm">
                 <div class="grid grid-cols-3 gap-3">
                     <input type="number" id="goal-input-target" step="0.01" min="1" required class="input-field col-span-2 px-3 py-2 text-sm tabular-nums">
                     <select id="goal-input-currency" class="input-field px-2.5 py-2 text-sm">
@@ -523,6 +530,7 @@
                     <input type="number" id="goal-input-manual" step="0.01" min="0" placeholder="Ручная сумма" class="input-field w-full px-3 py-2 text-sm tabular-nums">
                 </div>
                 <div class="flex gap-2 pt-2">
+                    <button type="button" id="goal-delete-btn" onclick="deleteCurrentGoal()" class="hidden px-3 py-2 rounded-lg bg-red-50 dark:bg-red-950/30 text-expense text-sm font-semibold">Удалить</button>
                     <button type="button" onclick="closeGoalModal()" class="flex-1 py-2 rounded-lg bg-slate-100 dark:bg-zinc-800 text-sm font-semibold">Отмена</button>
                     <button type="submit" class="flex-1 py-2 rounded-lg bg-brand text-white text-sm font-semibold">Сохранить</button>
                 </div>
@@ -608,6 +616,7 @@
         const STORAGE_KEY = 'fintrack_clean_v5_uah';
         const OCR_CACHE_KEY = 'fintrack_ocr_cache_v1';
         const RECEIPT_PROXY_URL = 'https://fintrack-receipt.vladnovokhatskyu2001.workers.dev';
+        const NBU_REFRESH_MS = 60 * 60 * 1000;
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyB4AbJkzUDiXdgrV4ZmBAq2-NuPynYuwjE",
             authDomain: "fintrack-ccc99.firebaseapp.com",
@@ -637,38 +646,111 @@
             monthlyBudget: 0, monthlyBudgetCurrency: 'UAH',
             rates: { USD: 41.5, EUR: 45.0, UAH: 1, updatedAt: 0 },
             goal: { title: 'Подушка безопасности', target: 400000, currency: 'UAH', linked: true, manualAmount: 0 },
+            goals: [{ id: 'goal_main', title: 'Подушка безопасности', target: 400000, currency: 'UAH', linked: true, manualAmount: 0 }],
+            activeGoalId: 'goal_main',
             categoryRules: {},
             depositCalc: { open: false, amount: 0, rate: 0, months: 0, tax: true, currency: 'UAH' },
             expenseTemplates: [],
             operations: [], expenses: []
         };
-        let ocrCache = {};
-        let overviewChart = null, expensesChart = null, isCategoryManual = false, pendingReviewItems = [];
-        let showAllRecentOps = false;
-        let fbAuth = null, fbDb = null, currentUser = null, unsubscribeSnapshot = null, isApplyingRemote = false, modalAuthMode = 'login';
+
+        let overviewChart = null;
+        let expensesChart = null;
+        let fbAuth = null;
+        let fbDb = null;
+        let currentUser = null;
+        let unsubscribeSnapshot = null;
+        let isApplyingRemote = false;
+        let modalAuthMode = 'login';
+        let isCategoryManual = false;
+        let pendingReviewItems = [];
         let nbuIntervalId = null;
-        const NBU_REFRESH_MS = 60 * 60 * 1000;
-        (function initPwaManifest() {
-            const svg = encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="128" fill="#2563EB"/><text x="256" y="290" text-anchor="middle" dominant-baseline="central" fill="#FFF" font-family="Inter,Arial,sans-serif" font-size="250" font-weight="800">F</text></svg>');
-            const iconUrl = `data:image/svg+xml,${svg}`;
-            const favicon = document.createElement('link'); favicon.rel = 'icon'; favicon.type = 'image/svg+xml'; favicon.href = iconUrl; document.head.appendChild(favicon);
-            const apple = document.createElement('link'); apple.rel = 'apple-touch-icon'; apple.href = iconUrl; document.head.appendChild(apple);
-            const blob = new Blob([JSON.stringify({ name: 'FinTrack', short_name: 'FinTrack', start_url: './', display: 'standalone', theme_color: '#2563EB', background_color: '#09090B', icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }] })], { type: 'application/manifest+json' });
-            const link = document.getElementById('pwa-manifest');
-            if (link) link.href = URL.createObjectURL(blob);
-        })();
+        let showAllRecentOps = false;
+        let ocrCache = {};
 
         function getTodayISO() {
-            const parts = new Intl.DateTimeFormat('en-CA', {
-                timeZone: 'Europe/Kyiv',
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit'
-            }).formatToParts(new Date());
-            const y = parts.find(p => p.type === 'year')?.value || '1970';
-            const m = parts.find(p => p.type === 'month')?.value || '01';
-            const d = parts.find(p => p.type === 'day')?.value || '01';
+            const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+            const y = parts.find(p => p.type === 'year')?.value || '2026';
+            const m = parts.find(p => p.type === 'month')?.value || '12';
+            const d = parts.find(p => p.type === 'day')?.value || '23';
             return `${y}-${m}-${d}`;
+        }
+        function ensureGoalsStructure() {
+            if (!Array.isArray(state.goals) || !state.goals.length) {
+                const legacy = state.goal || { title: 'Подушка безопасности', target: 400000, currency: 'UAH', linked: true, manualAmount: 0 };
+                state.goals = [{
+                    id: 'goal_main',
+                    title: legacy.title || 'Подушка безопасности',
+                    target: Number(legacy.target) || 400000,
+                    currency: ['UAH', 'USD', 'EUR'].includes(legacy.currency) ? legacy.currency : 'UAH',
+                    linked: legacy.linked !== undefined ? Boolean(legacy.linked) : true,
+                    manualAmount: Number(legacy.manualAmount) || 0
+                }];
+            }
+            if (!state.activeGoalId || !state.goals.some(g => g.id === state.activeGoalId)) {
+                state.activeGoalId = state.goals[0].id;
+            }
+            state.goal = getActiveGoal();
+        }
+        function getActiveGoal() {
+            if (!Array.isArray(state.goals) || !state.goals.length) {
+                return state.goal || { id: 'goal_main', title: 'Подушка безопасности', target: 400000, currency: 'UAH', linked: true, manualAmount: 0 };
+            }
+            return state.goals.find(g => g.id === state.activeGoalId) || state.goals[0];
+        }
+        function selectGoal(id) {
+            if (!Array.isArray(state.goals) || !state.goals.some(g => g.id === id)) return;
+            state.activeGoalId = id;
+            state.goal = getActiveGoal();
+            saveState();
+            renderAll();
+        }
+        function renderGoalsTabs() {
+            const tabsEl = document.getElementById('goals-tabs');
+            if (!tabsEl) return;
+            ensureGoalsStructure();
+            if (state.goals.length <= 1) {
+                tabsEl.innerHTML = '';
+                tabsEl.classList.add('hidden');
+                return;
+            }
+            tabsEl.classList.remove('hidden');
+            tabsEl.innerHTML = state.goals.map(g => {
+                const isActive = g.id === state.activeGoalId;
+                const cls = isActive
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand text-white shadow-sm transition'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-800 transition';
+                return `<button type="button" onclick="selectGoal('${escapeHtml(g.id)}')" class="${cls}">${escapeHtml(g.title)}</button>`;
+            }).join('');
+        }
+        function loadState() {
+            loadOcrCache();
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    if (p.ocrCache && typeof p.ocrCache === 'object') {
+                        ocrCache = { ...p.ocrCache, ...ocrCache };
+                        saveOcrCache();
+                    }
+                    const { ocrCache: _ignored, ...rest } = p;
+                    state = {
+                        ...state, ...rest,
+                        monthlyBudgetCurrency: ['UAH','USD','EUR'].includes(rest.monthlyBudgetCurrency) ? rest.monthlyBudgetCurrency : (state.monthlyBudgetCurrency || 'UAH'),
+                        rates: { ...state.rates, ...(rest.rates || {}) },
+                        goal: { ...state.goal, ...(rest.goal || {}) },
+                        goals: Array.isArray(rest.goals) ? rest.goals : undefined,
+                        activeGoalId: rest.activeGoalId || state.activeGoalId,
+                        categoryRules: { ...(state.categoryRules || {}), ...(rest.categoryRules || {}) },
+                        depositCalc: { open: false, amount: 0, rate: 0, months: 0, tax: true, currency: 'UAH', ...(state.depositCalc || {}), ...(rest.depositCalc || {}) },
+                        monthlyArchives: rest.monthlyArchives || {},
+                        expenseTemplates: Array.isArray(rest.expenseTemplates) ? rest.expenseTemplates : [],
+                        operations: Array.isArray(rest.operations) ? rest.operations : [],
+                        expenses: Array.isArray(rest.expenses) ? rest.expenses : []
+                    };
+                }
+            } catch (_) {}
+            ensureGoalsStructure();
         }
         function normalizeDateISO(raw) {
             const s = String(raw || '').trim();
@@ -876,33 +958,6 @@
             ocrCache = Object.fromEntries(entries);
             saveOcrCache();
         }
-
-        function loadState() {
-            loadOcrCache();
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const p = JSON.parse(raw);
-                    if (p.ocrCache && typeof p.ocrCache === 'object') {
-                        ocrCache = { ...p.ocrCache, ...ocrCache };
-                        saveOcrCache();
-                    }
-                    const { ocrCache: _ignored, ...rest } = p;
-                    state = {
-                        ...state, ...rest,
-                        monthlyBudgetCurrency: ['UAH','USD','EUR'].includes(rest.monthlyBudgetCurrency) ? rest.monthlyBudgetCurrency : (state.monthlyBudgetCurrency || 'UAH'),
-                        rates: { ...state.rates, ...(rest.rates || {}) },
-                        goal: { ...state.goal, ...(rest.goal || {}) },
-                        categoryRules: { ...(state.categoryRules || {}), ...(rest.categoryRules || {}) },
-                        depositCalc: { open: false, amount: 0, rate: 0, months: 0, tax: true, currency: 'UAH', ...(state.depositCalc || {}), ...(rest.depositCalc || {}) },
-                        monthlyArchives: rest.monthlyArchives || {},
-                        expenseTemplates: Array.isArray(rest.expenseTemplates) ? rest.expenseTemplates : [],
-                        operations: Array.isArray(rest.operations) ? rest.operations : [],
-                        expenses: Array.isArray(rest.expenses) ? rest.expenses : []
-                    };
-                }
-            } catch (_) {}
-        }
         function saveState() {
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
             if (currentUser && fbDb && !isApplyingRemote) {
@@ -992,12 +1047,15 @@
                         monthlyBudgetCurrency: ['UAH','USD','EUR'].includes(d.monthlyBudgetCurrency) ? d.monthlyBudgetCurrency : (state.monthlyBudgetCurrency || 'UAH'),
                         rates: { ...state.rates, ...(d.rates || {}) },
                         goal: { ...state.goal, ...(d.goal || {}) },
+                        goals: Array.isArray(d.goals) ? d.goals : undefined,
+                        activeGoalId: d.activeGoalId || state.activeGoalId,
                         categoryRules: { ...(state.categoryRules || {}), ...(d.categoryRules || {}) },
                         depositCalc: { open: false, amount: 0, rate: 0, months: 0, tax: true, currency: 'UAH', ...(state.depositCalc || {}), ...(d.depositCalc || {}) },
                         expenseTemplates: Array.isArray(d.expenseTemplates) ? d.expenseTemplates : state.expenseTemplates,
                         operations: Array.isArray(d.operations) ? d.operations : state.operations,
                         expenses: Array.isArray(d.expenses) ? d.expenses : state.expenses
                     };
+                    ensureGoalsStructure();
                     isApplyingRemote = false;
                     syncSettingsInputs();
                     renderTemplates();
@@ -1299,13 +1357,20 @@
             saveState(); closeOpModal(); renderAll();
         }
 
-        function openGoalModal() {
-            const g = state.goal;
+        function openGoalModal(isNew = false) {
+            ensureGoalsStructure();
+            const g = isNew
+                ? { id: '', title: '', target: 50000, currency: state.currency || 'UAH', linked: false, manualAmount: 0 }
+                : getActiveGoal();
+            document.getElementById('goal-edit-id').value = isNew ? '' : g.id;
+            document.getElementById('goal-modal-title').textContent = isNew ? 'Новая цель' : 'Редактировать цель';
             document.getElementById('goal-input-title').value = g.title;
             document.getElementById('goal-input-target').value = g.target;
             document.getElementById('goal-input-currency').value = g.currency || 'UAH';
             document.getElementById('goal-input-linked').checked = Boolean(g.linked);
             document.getElementById('goal-input-manual').value = g.manualAmount || 0;
+            const delBtn = document.getElementById('goal-delete-btn');
+            if (delBtn) delBtn.classList.toggle('hidden', isNew || state.goals.length <= 1);
             toggleGoalManual();
             document.getElementById('goal-modal')?.classList.replace('hidden','flex');
         }
@@ -1313,15 +1378,37 @@
         function toggleGoalManual() { document.getElementById('goal-manual-wrap')?.classList.toggle('hidden', document.getElementById('goal-input-linked').checked); }
         function handleSaveGoal(e) {
             e.preventDefault();
-            state.goal = {
+            ensureGoalsStructure();
+            const editId = document.getElementById('goal-edit-id').value;
+            const payload = {
+                id: editId || ('goal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
                 title: document.getElementById('goal-input-title').value.trim() || 'Цель',
                 target: parseFloat(document.getElementById('goal-input-target').value) || 0,
                 currency: document.getElementById('goal-input-currency').value,
                 linked: document.getElementById('goal-input-linked').checked,
                 manualAmount: parseFloat(document.getElementById('goal-input-manual').value) || 0
             };
-            saveState(); closeGoalModal(); renderAll(); showToast('Цель сохранена');
+            if (editId) {
+                const idx = state.goals.findIndex(x => x.id === editId);
+                if (idx !== -1) state.goals[idx] = payload;
+                else state.goals.push(payload);
+            } else {
+                state.goals.push(payload);
+            }
+            state.activeGoalId = payload.id;
+            state.goal = payload;
+            saveState(); closeGoalModal(); renderAll(); showToast(editId ? 'Цель обновлена' : 'Цель добавлена');
         }
+        function deleteCurrentGoal() {
+            ensureGoalsStructure();
+            const id = document.getElementById('goal-edit-id').value;
+            if (!id || state.goals.length <= 1) return;
+            state.goals = state.goals.filter(g => g.id !== id);
+            state.activeGoalId = state.goals[0].id;
+            state.goal = state.goals[0];
+            saveState(); closeGoalModal(); renderAll(); showToast('Цель удалена');
+        }
+
         function openBudgetModal() {
             document.getElementById('budget-input-amount').value = state.monthlyBudget || 0;
             const curEl = document.getElementById('budget-input-currency');
@@ -1413,7 +1500,7 @@
             const pill = document.getElementById('dep-calc-summary-pill');
             if (pill) pill.textContent = `+${formatMoney(net, cur)} за ${months} мес`;
 
-            const g = state.goal;
+            const g = getActiveGoal();
             const target = convertAmount(g.target, g.currency || 'UAH', cur);
             let dep=0, inc=0, pay=0;
             state.operations.forEach(o => { const a = convertAmount(o.amount, o.currency, cur); if (o.type==='deposit') dep+=a; else if (o.type==='income') inc+=a; else pay+=a; });
@@ -1520,11 +1607,11 @@
                 document.getElementById('kpi-budget-bar').style.width = '0%';
                 document.getElementById('kpi-budget-sub').textContent = 'Нажмите «Лимит» для расчёта';
             }
-
-            const g = state.goal;
+            const g = getActiveGoal();
             const target = convertAmount(g.target, g.currency||'UAH', state.currency);
             const curGoal = g.linked ? Math.max(0, bal) : convertAmount(g.manualAmount, g.currency||'UAH', state.currency);
             const gPct = target > 0 ? Math.min(100, (curGoal/target)*100) : 0;
+            renderGoalsTabs();
             document.getElementById('goal-title-display').textContent = g.title;
             document.getElementById('goal-current-display').textContent = formatMoney(curGoal);
             document.getElementById('goal-target-display').textContent = formatMoney(target);
@@ -1749,38 +1836,6 @@
                 clearTimeout(timeoutId);
                 if (btn) btn.disabled = false;
             }
-        }
-        function exportJSON() {
-            const blob = new Blob([JSON.stringify(state,null,2)], { type:'application/json' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `fintrack-${getTodayISO()}.json`; a.click();
-        }
-        function importJSON(e) {
-            const file = e.target.files?.[0]; e.target.value = '';
-            if (!file) return;
-            const r = new FileReader();
-            r.onload = () => {
-                try {
-                    const p = JSON.parse(r.result);
-                    if (p.ocrCache && typeof p.ocrCache === 'object') {
-                        ocrCache = { ...p.ocrCache, ...ocrCache };
-                        saveOcrCache();
-                    }
-                    const { ocrCache: _ignored, ...rest } = p;
-                    state = {
-                        ...state, ...rest,
-                        monthlyBudgetCurrency: ['UAH','USD','EUR'].includes(rest.monthlyBudgetCurrency) ? rest.monthlyBudgetCurrency : (state.monthlyBudgetCurrency || 'UAH'),
-                        rates: { ...state.rates, ...(rest.rates || {}) },
-                        goal: { ...state.goal, ...(rest.goal || {}) },
-                        categoryRules: { ...(state.categoryRules || {}), ...(rest.categoryRules || {}) },
-                        monthlyArchives: rest.monthlyArchives || {},
-                        expenseTemplates: Array.isArray(rest.expenseTemplates) ? rest.expenseTemplates : [],
-                        operations: Array.isArray(rest.operations) ? rest.operations : [],
-                        expenses: Array.isArray(rest.expenses) ? rest.expenses : []
-                    };
-                    saveState(); syncSettingsInputs(); renderTemplates(); renderAll(); showToast('Импортировано');
-                } catch (_) { showToast('Ошибка JSON','error'); }
-            };
-            r.readAsText(file);
         }
         function syncSettingsInputs() {
             const usd = document.getElementById('rate-usd');
