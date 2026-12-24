@@ -3431,7 +3431,14 @@
             document.getElementById('import-review-modal')?.classList.replace('hidden', 'flex');
             if (window.lucide) lucide.createIcons();
         }
-        function closeImportReviewModal() { pendingReviewItems = []; document.getElementById('import-review-modal')?.classList.replace('flex', 'hidden'); }
+        function closeImportReviewModal() {
+            pendingReviewItems = [];
+            const modal = document.getElementById('import-review-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
         function syncImportSelectAllCheckbox() {
             const master = document.getElementById('import-select-all');
             if (!master) return;
@@ -3541,7 +3548,14 @@
             document.getElementById('import-review-modal')?.classList.replace('hidden', 'flex');
             if (window.lucide) lucide.createIcons();
         }
-        function closeImportReviewModal() { pendingReviewItems = []; document.getElementById('import-review-modal')?.classList.replace('hidden', 'flex'); }
+        function closeImportReviewModal() {
+            pendingReviewItems = [];
+            const modal = document.getElementById('import-review-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
         function renderImportReviewList() {
             const listEl = document.getElementById('import-review-list'); if (!listEl) return;
             const catOpts = cur => EXPENSE_CATEGORIES.map(c => `<option value="${c.id}" ${c.id === cur ? 'selected' : ''}>${c.label}</option>`).join('');
