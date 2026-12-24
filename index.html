@@ -30,11 +30,9 @@
             try {
                 var raw = localStorage.getItem('fintrack_ui_prefs_v1');
                 var prefs = raw ? JSON.parse(raw) : null;
+                // Учитываем только отдельную сохранённую настройку интерфейса.
+                // При первом запуске или отсутствии настройки тема остаётся светлой.
                 var theme = prefs && prefs.theme;
-                if (!theme) {
-                    var stRaw = localStorage.getItem('fintrack_state_v4');
-                    if (stRaw) { var st = JSON.parse(stRaw); theme = st && st.theme; }
-                }
                 if (theme === 'dark') {
                     document.documentElement.classList.remove('light');
                     document.documentElement.classList.add('dark');
@@ -71,6 +69,141 @@
         .tabular-nums { font-variant-numeric: tabular-nums; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
         .animate-fade { animation: fadeIn 0.22s ease forwards; }
+
+        /* FinTrack receipt review — refreshed interface */
+        #import-review-modal { overscroll-behavior: contain; }
+        #import-review-modal .ir-dialog {
+            width: min(940px, 100%); max-height: min(92vh, 920px); margin: auto;
+            display: flex; flex-direction: column; overflow: auto; padding: 0;
+            border-radius: 24px; background: #fff; border: 1px solid #e3e9f2;
+            box-shadow: 0 24px 80px rgba(29,50,89,.18);
+        }
+        html.dark #import-review-modal .ir-dialog { background: #0f172a; border-color: rgba(148,163,184,.2); }
+        #import-review-modal .ir-header { padding: 22px 24px 16px; border-bottom: 1px solid #edf1f6; }
+        html.dark #import-review-modal .ir-header { border-color: rgba(148,163,184,.14); }
+        #import-review-modal .ir-header-top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+        #import-review-modal .ir-eyebrow { display:flex; align-items:center; gap:8px; color:#718096; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+        #import-review-modal .ir-dot { width:7px; height:7px; border-radius:50%; background:#16a37a; box-shadow:0 0 0 4px rgba(22,163,122,.12); }
+        #import-review-modal .ir-title { margin:8px 0 5px; color:#172033; font-size:22px; line-height:1.2; letter-spacing:-.035em; font-weight:800; }
+        html.dark #import-review-modal .ir-title { color:#f8fafc; }
+        #import-review-modal .ir-subtitle { margin:0; color:#718096; font-size:12px; line-height:1.5; }
+        html.dark #import-review-modal .ir-subtitle { color:#94a3b8; }
+        #import-review-modal .ir-close { width:36px; height:36px; flex:0 0 36px; display:grid; place-items:center; border:1px solid #e6ebf2; border-radius:12px; background:transparent; color:#64748b; cursor:pointer; transition:.15s; }
+        #import-review-modal .ir-close:hover { background:#f8fafc; color:#172033; }
+        html.dark #import-review-modal .ir-close { border-color:#334155; color:#94a3b8; }
+        html.dark #import-review-modal .ir-close:hover { background:#1e293b; color:#f8fafc; }
+        #import-review-modal .ir-filebar { display:flex; align-items:center; gap:12px; margin-top:16px; padding:11px 13px; border:1px solid #e8edf4; border-radius:15px; background:#fafbfd; }
+        html.dark #import-review-modal .ir-filebar { border-color:#29364b; background:#111d31; }
+        #import-review-modal .ir-fileicon { width:38px; height:38px; display:grid; place-items:center; flex:0 0 38px; border-radius:12px; background:#edf4ff; color:#3268ca; }
+        html.dark #import-review-modal .ir-fileicon { background:rgba(59,130,246,.13); color:#93c5fd; }
+        #import-review-modal .ir-filename { color:#263247; font-size:12px; font-weight:750; overflow-wrap:anywhere; }
+        html.dark #import-review-modal .ir-filename { color:#e2e8f0; }
+        #import-review-modal .ir-filedesc { margin-top:3px; color:#8390a2; font-size:11px; }
+        #import-review-modal .ir-status { padding:6px 9px; border-radius:99px; background:#e8f8f1; color:#13805e; font-size:10px; font-weight:750; white-space:nowrap; }
+        #import-review-modal .ir-summary { display:grid; grid-template-columns: .8fr 1.2fr; gap:12px; padding:14px 24px; background:#fbfcfe; border-bottom:1px solid #edf1f6; }
+        html.dark #import-review-modal .ir-summary { background:#101b2e; border-color:rgba(148,163,184,.14); }
+        #import-review-modal .ir-metric { min-width:0; padding:12px 14px; border:1px solid #e8edf4; border-radius:15px; background:#fff; }
+        html.dark #import-review-modal .ir-metric { background:#0f172a; border-color:#29364b; }
+        #import-review-modal .ir-metric-label { color:#7a8798; font-size:10px; font-weight:750; letter-spacing:.07em; text-transform:uppercase; }
+        #import-review-modal .ir-metric-value { margin-top:5px; color:#19263b; font-size:18px; font-weight:850; letter-spacing:-.025em; }
+        html.dark #import-review-modal .ir-metric-value { color:#f1f5f9; }
+        #import-review-modal .ir-metric-note { margin-top:3px; color:#8a96a7; font-size:10px; }
+        #import-review-modal .ir-totals { display:flex; flex-wrap:wrap; gap:7px; margin-top:6px; }
+        #import-review-modal .ir-total-pill { display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border-radius:9px; background:#f1f5fb; color:#25334a; font-size:12px; font-weight:800; }
+        html.dark #import-review-modal .ir-total-pill { background:#1e293b; color:#e2e8f0; }
+        #import-review-modal .ir-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 24px 10px; }
+        #import-review-modal .ir-selectall { display:flex; align-items:center; gap:9px; color:#334155; font-size:12px; font-weight:750; cursor:pointer; }
+        html.dark #import-review-modal .ir-selectall { color:#cbd5e1; }
+        #import-review-modal .ir-selectall input, #import-review-modal .ir-check { width:16px; height:16px; accent-color:#356fe0; }
+        #import-review-modal .ir-toolbar-note { color:#8a96a7; font-size:10px; text-align:right; }
+        #import-review-modal .ir-list { display:grid; gap:10px; padding:0 24px 14px; }
+        #import-review-modal .ir-item { position:relative; padding:13px; border:1px solid #e5eaf1; border-radius:17px; background:#fff; transition:border-color .15s, box-shadow .15s; }
+        #import-review-modal .ir-item:hover { border-color:#cbd8eb; box-shadow:0 5px 16px rgba(34,57,91,.045); }
+        #import-review-modal .ir-item.duplicate { border-color:#f2dfb2; background:#fffefa; }
+        html.dark #import-review-modal .ir-item { background:#111d31; border-color:#29364b; }
+        html.dark #import-review-modal .ir-item.duplicate { border-color:rgba(245,158,11,.38); background:rgba(120,75,12,.10); }
+        #import-review-modal .ir-item.open { z-index:20; }
+        #import-review-modal .ir-item-top { display:grid; grid-template-columns:18px minmax(0,1fr) 32px; align-items:center; gap:10px; }
+        #import-review-modal .ir-item-name { width:100%; min-width:0; padding:5px 0; border:0; outline:none; background:transparent; color:#1e293b; font:inherit; font-size:13px; font-weight:750; }
+        html.dark #import-review-modal .ir-item-name { color:#f1f5f9; }
+        #import-review-modal .ir-item-name:focus { box-shadow:0 1px 0 #4c7fe1; }
+        #import-review-modal .ir-remove { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:10px; background:transparent; color:#98a3b2; cursor:pointer; }
+        #import-review-modal .ir-remove:hover { background:#fff0f0; color:#d54a4a; }
+        html.dark #import-review-modal .ir-remove:hover { background:rgba(239,68,68,.12); color:#fca5a5; }
+        #import-review-modal .ir-dupnote { display:inline-flex; align-items:center; gap:5px; margin:4px 0 0 28px; color:#a36b10; font-size:10px; font-weight:700; }
+        #import-review-modal .ir-fields { display:grid; grid-template-columns:1.3fr .95fr 1fr 1fr; gap:10px; margin:12px 0 0 28px; }
+        #import-review-modal .ir-field { min-width:0; }
+        #import-review-modal .ir-field-label { display:block; margin:0 0 5px; color:#8190a3; font-size:10px; font-weight:750; }
+        #import-review-modal .ir-control { width:100%; height:38px; min-width:0; padding:0 10px; border:1px solid #e2e8f0; border-radius:10px; outline:none; background:#fbfcfe; color:#263247; font:inherit; font-size:12px; font-weight:600; transition:border-color .16s, box-shadow .16s, background .16s; }
+        #import-review-modal .ir-control:focus { border-color:#7da4ec; box-shadow:0 0 0 3px rgba(61,118,220,.11); background:#fff; }
+        html.dark #import-review-modal .ir-control { border-color:#334155; background:#0f172a; color:#e2e8f0; }
+        html.dark #import-review-modal .ir-control:focus { border-color:#60a5fa; background:#111d31; }
+        #import-review-modal .ir-money { display:flex; gap:6px; }
+        #import-review-modal .ir-money input { flex:1; }
+        #import-review-modal .ir-money .ir-select-wrap { width:96px; flex:0 0 96px; }
+        #import-review-modal .ir-money .ir-select-trigger { padding:0 8px; }
+        #import-review-modal .ir-select-wrap { position:relative; min-width:0; }
+        #import-review-modal .ir-select-trigger { display:flex; align-items:center; justify-content:space-between; gap:7px; text-align:left; cursor:pointer; padding:0 10px; background:#fff; }
+        #import-review-modal .ir-select-trigger:hover { border-color:#c7d4e7; background:#fcfdff; }
+        #import-review-modal .ir-select-trigger[aria-expanded="true"] { border-color:#6f9be8; box-shadow:0 0 0 3px rgba(61,118,220,.10); }
+        html.dark #import-review-modal .ir-select-trigger { background:#0f172a; }
+        html.dark #import-review-modal .ir-select-trigger:hover { background:#17243a; }
+        #import-review-modal .ir-select-current { display:flex; align-items:center; gap:8px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        #import-review-modal .ir-select-icon { width:22px; height:22px; flex:0 0 22px; display:grid; place-items:center; border-radius:7px; background:#f0f4fa; color:#52647c; font-size:12px; font-weight:800; }
+        html.dark #import-review-modal .ir-select-icon { background:#243248; color:#cbd5e1; }
+        #import-review-modal .ir-select-icon svg { width:13px; height:13px; }
+        #import-review-modal .ir-chevron { width:14px; height:14px; flex:0 0 14px; color:#8290a3; transition:transform .16s; }
+        #import-review-modal .ir-select-trigger[aria-expanded="true"] .ir-chevron { transform:rotate(180deg); }
+        #import-review-modal .ir-select-menu { position:fixed; top:0; left:0; z-index:80; min-width:100%; width:max-content; max-width:min(270px,80vw); max-height:240px; overflow-y:auto; padding:6px; border:1px solid #e4eaf3; border-radius:14px; background:rgba(255,255,255,.98); box-shadow:0 16px 38px rgba(24,42,72,.16),0 2px 7px rgba(24,42,72,.06); backdrop-filter:blur(14px); animation:irMenuIn .13s ease-out; }
+        html.dark #import-review-modal .ir-select-menu { border-color:#334155; background:rgba(15,23,42,.98); box-shadow:0 18px 40px rgba(0,0,0,.42); }
+        #import-review-modal .ir-select-menu[hidden] { display:none; }
+        @keyframes irMenuIn { from { opacity:0; transform:translateY(-4px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+        #import-review-modal .ir-select-option { width:100%; min-height:36px; display:flex; align-items:center; gap:9px; padding:7px 9px; border:0; border-radius:9px; background:transparent; color:#344258; text-align:left; font:inherit; font-size:12px; font-weight:650; cursor:pointer; white-space:nowrap; }
+        #import-review-modal .ir-select-option:hover, #import-review-modal .ir-select-option:focus-visible { outline:none; background:#f2f6fd; }
+        #import-review-modal .ir-select-option[aria-selected="true"] { background:#edf4ff; color:#245bb7; }
+        html.dark #import-review-modal .ir-select-option { color:#cbd5e1; }
+        html.dark #import-review-modal .ir-select-option:hover, html.dark #import-review-modal .ir-select-option:focus-visible { background:#1e293b; }
+        html.dark #import-review-modal .ir-select-option[aria-selected="true"] { background:rgba(59,130,246,.18); color:#bfdbfe; }
+        #import-review-modal .ir-option-check { margin-left:auto; color:#2868ce; font-size:13px; font-weight:900; }
+        #import-review-modal .ir-bottom-actions { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:2px 24px 17px; }
+        #import-review-modal .ir-add-row { display:inline-flex; align-items:center; gap:7px; padding:8px 0; border:0; background:transparent; color:#3268ca; font-size:12px; font-weight:800; cursor:pointer; }
+        #import-review-modal .ir-add-row:hover { color:#1749a3; }
+        #import-review-modal .ir-footnote { color:#8b97a7; font-size:10px; text-align:right; }
+        #import-review-modal .ir-footer { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:16px 24px; background:#fafbfd; border-top:1px solid #edf1f6; }
+        html.dark #import-review-modal .ir-footer { background:#101b2e; border-color:rgba(148,163,184,.14); }
+        #import-review-modal .ir-footer-note { color:#718096; font-size:11px; line-height:1.45; }
+        #import-review-modal .ir-actions { display:flex; gap:9px; }
+        #import-review-modal .ir-btn { min-height:42px; padding:0 16px; border:1px solid #e1e7f0; border-radius:12px; background:#fff; color:#4b596c; font-size:12px; font-weight:800; cursor:pointer; transition:.15s; }
+        #import-review-modal .ir-btn:hover { background:#f3f6fa; }
+        html.dark #import-review-modal .ir-btn { border-color:#334155; background:#17243a; color:#cbd5e1; }
+        html.dark #import-review-modal .ir-btn:hover { background:#243248; }
+        #import-review-modal .ir-btn-primary { border-color:#3269d3; background:#3269d3; color:#fff; box-shadow:0 5px 12px rgba(50,105,211,.18); }
+        #import-review-modal .ir-btn-primary:hover { background:#2458bc; }
+        #import-review-modal .ir-btn:disabled { opacity:.48; cursor:not-allowed; box-shadow:none; }
+        @media (max-width:700px) {
+            #import-review-modal { align-items:flex-end; padding:8px; }
+            #import-review-modal .ir-dialog { max-height:94vh; border-radius:20px; }
+            #import-review-modal .ir-header { padding:18px 16px 13px; }
+            #import-review-modal .ir-title { font-size:19px; }
+            #import-review-modal .ir-summary { padding:11px 16px; gap:8px; }
+            #import-review-modal .ir-metric { padding:10px; }
+            #import-review-modal .ir-toolbar { padding:13px 16px 9px; }
+            #import-review-modal .ir-list { padding:0 12px 12px; }
+            #import-review-modal .ir-item { padding:11px; }
+            #import-review-modal .ir-fields { grid-template-columns:1fr 1fr; margin-left:27px; }
+            #import-review-modal .ir-bottom-actions { padding:0 16px 14px; }
+            #import-review-modal .ir-footer { padding:13px 16px; align-items:stretch; flex-direction:column; }
+            #import-review-modal .ir-actions { display:grid; grid-template-columns:1fr 1.25fr; }
+            #import-review-modal .ir-btn { padding:0 10px; }
+            #import-review-modal .ir-toolbar-note { max-width:48%; line-height:1.35; }
+        }
+        @media (max-width:420px) {
+            #import-review-modal .ir-fields { grid-template-columns:1fr; }
+            #import-review-modal .ir-summary { grid-template-columns:1fr 1fr; }
+            #import-review-modal .ir-status { display:none; }
+            #import-review-modal .ir-metric-value { font-size:16px; }
+        }
+
     </style>
 </head>
 <body class="min-h-screen antialiased pb-20 md:pb-10">
@@ -970,27 +1103,56 @@
         </div>
     </div>
 
-    <div id="import-review-modal" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4 bg-black/50 backdrop-blur-sm">
-        <div class="card max-w-2xl w-full p-5 space-y-3 max-h-[88vh] flex flex-col my-auto">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <h3 class="text-base font-bold">Проверка распознанных записей</h3>
-                    <p id="import-review-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+    <div id="import-review-modal" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4 bg-black/50 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="import-review-title">
+        <div class="card ir-dialog">
+            <header class="ir-header">
+                <div class="ir-header-top">
+                    <div class="min-w-0">
+                        <div class="ir-eyebrow"><span class="ir-dot"></span> Импорт из чека</div>
+                        <h3 id="import-review-title" class="ir-title">Проверьте распознанные записи</h3>
+                        <p id="import-review-subtitle" class="ir-subtitle">Перед добавлением можно исправить распознанные данные.</p>
+                    </div>
+                    <button type="button" class="ir-close" onclick="closeImportReviewModal()" title="Закрыть" aria-label="Закрыть">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
                 </div>
-                <button type="button" onclick="closeImportReviewModal()" title="Закрыть" aria-label="Закрыть"><i data-lucide="x" class="w-5 h-5"></i></button>
+                <div class="ir-filebar">
+                    <div class="ir-fileicon"><i data-lucide="receipt-text" class="w-5 h-5"></i></div>
+                    <div class="min-w-0 flex-1">
+                        <div id="import-review-file-name" class="ir-filename">Распознанный документ</div>
+                        <div id="import-review-file-desc" class="ir-filedesc">Проверьте позиции перед сохранением в расходы</div>
+                    </div>
+                    <span class="ir-status">✓ Распознано</span>
+                </div>
+            </header>
+            <section class="ir-summary" aria-live="polite">
+                <div class="ir-metric">
+                    <div class="ir-metric-label">Выбрано записей</div>
+                    <div id="import-selected-count" class="ir-metric-value tabular-nums">0 из 0</div>
+                    <div class="ir-metric-note">Будут добавлены в расходы</div>
+                </div>
+                <div class="ir-metric">
+                    <div class="ir-metric-label">Сумма выбранного</div>
+                    <div id="import-selected-totals" class="ir-totals"><span class="ir-total-pill">Нет выбранных записей</span></div>
+                    <div class="ir-metric-note">Итоги отдельно по каждой валюте</div>
+                </div>
+            </section>
+            <div class="ir-toolbar">
+                <label class="ir-selectall"><input type="checkbox" id="import-select-all" checked onchange="toggleAllReviewItems(this.checked)"><span>Выбрать все</span></label>
+                <div id="import-selected-summary" class="ir-toolbar-note">Выбрано: 0</div>
             </div>
-            <div class="flex items-center justify-between text-xs py-1 border-b border-slate-100 dark:border-slate-800">
-                <label class="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" id="import-select-all" checked onchange="toggleAllReviewItems(this.checked)" class="w-4 h-4 rounded accent-brand">
-                    <span>Выбрать все</span>
-                </label>
-                <span id="import-selected-summary" class="font-semibold text-slate-600 dark:text-slate-300">Выбрано: 0</span>
+            <section id="import-review-list" class="ir-list" aria-label="Распознанные записи"></section>
+            <div class="ir-bottom-actions">
+                <button type="button" class="ir-add-row" onclick="addManualReceiptReviewItem()"><i data-lucide="plus" class="w-4 h-4"></i> Добавить запись вручную</button>
+                <span class="ir-footnote">Проверьте валюту и счёт каждой позиции</span>
             </div>
-            <div id="import-review-list" class="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70 flex-1 pr-1"></div>
-            <div class="flex gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <button type="button" onclick="closeImportReviewModal()" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Отмена</button>
-                <button type="button" onclick="confirmImportReviewItems()" class="flex-1 py-2 rounded-xl bg-brand text-white text-sm font-semibold">Добавить выбранные</button>
-            </div>
+            <footer class="ir-footer">
+                <div class="ir-footer-note">Возможные дубли отмечаются отдельно.<br>Ничего не добавится, пока вы не подтвердите выбор.</div>
+                <div class="ir-actions">
+                    <button type="button" class="ir-btn" onclick="closeImportReviewModal()">Отмена</button>
+                    <button type="button" id="import-add-selected" class="ir-btn ir-btn-primary" onclick="confirmImportReviewItems()">Добавить выбранные</button>
+                </div>
+            </footer>
         </div>
     </div>
 
@@ -1250,7 +1412,7 @@
                 const raw = localStorage.getItem(UI_PREFS_KEY);
                 if (raw) prefs = JSON.parse(raw) || {};
             } catch (_) {}
-            const theme = prefs.theme || (legacyState?.theme === 'dark' ? 'dark' : 'light');
+            const theme = prefs.theme === 'dark' ? 'dark' : 'light';
             const privacyMode = prefs.privacyMode !== undefined ? Boolean(prefs.privacyMode) : Boolean(legacyState?.privacyMode);
             const depositCalcOpen = prefs.depositCalcOpen !== undefined ? Boolean(prefs.depositCalcOpen) : Boolean(legacyState?.depositCalc?.open);
             const chartPeriodPref = CHART_PERIODS.includes(prefs.chartPeriod) ? prefs.chartPeriod : 'all';
@@ -3414,63 +3576,6 @@
                 event.target.value = '';
             }
         }
-        function isDuplicateExpense(it) {
-            return (state.expenses || []).some(ex =>
-                safeDateStr(ex.date) === safeDateStr(it.date) &&
-                Math.abs((Number(ex.amount) || 0) - (Number(it.amount) || 0)) < 0.01 &&
-                String(ex.title || '').trim().toLowerCase() === String(it.title || '').trim().toLowerCase()
-            );
-        }
-        function openImportReviewModal(items, sourceLabel = 'Чек') {
-            pendingReviewItems = items.map(it => {
-                const dup = isDuplicateExpense(it);
-                return { ...it, checked: !dup, isDuplicate: dup };
-            });
-            document.getElementById('import-review-subtitle').textContent = `Источник: ${sourceLabel}. Проверьте перед добавлением.`;
-            renderImportReviewList();
-            document.getElementById('import-review-modal')?.classList.replace('hidden', 'flex');
-            if (window.lucide) lucide.createIcons();
-        }
-        function closeImportReviewModal() {
-            pendingReviewItems = [];
-            const modal = document.getElementById('import-review-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        }
-        function syncImportSelectAllCheckbox() {
-            const master = document.getElementById('import-select-all');
-            if (!master) return;
-            const total = pendingReviewItems.length;
-            const checkedCount = pendingReviewItems.filter(x => x.checked).length;
-            master.checked = total > 0 && checkedCount === total;
-            master.indeterminate = checkedCount > 0 && checkedCount < total;
-        }
-        function renderImportReviewList() {
-            const listEl = document.getElementById('import-review-list'); if (!listEl) return;
-            const catOpts = cur => EXPENSE_CATEGORIES.map(c => `<option value="${c.id}" ${c.id === cur ? 'selected' : ''}>${c.label}</option>`).join('');
-            const curOpts = cur => ['UAH', 'USD', 'EUR'].map(c => `<option value="${c}" ${c === cur ? 'selected' : ''}>${c}</option>`).join('');
-            listEl.innerHTML = pendingReviewItems.map((it, idx) => `<div class="py-3 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
-                <div class="flex items-start sm:items-center gap-2.5 flex-1 min-w-0">
-                    <input type="checkbox" ${it.checked ? 'checked' : ''} data-action="toggle-review-item" data-idx="${idx}" class="w-4 h-4 mt-1.5 sm:mt-0 rounded accent-brand shrink-0">
-                    <div class="flex-1 min-w-0">
-                        <input type="text" value="${escapeHtml(it.title)}" data-action="edit-review-field" data-idx="${idx}" data-field="title" class="input-field w-full px-2.5 py-1.5 text-xs font-medium">
-                        ${it.isDuplicate ? '<span class="inline-block mt-1 text-[10px] font-semibold text-amber-600">Возможный дубль</span>' : ''}
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 pl-6 sm:pl-0">
-                    <select data-action="edit-review-field" data-idx="${idx}" data-field="category" class="input-field modern-select px-2 py-1.5 text-xs col-span-2 sm:col-span-1 sm:w-32">${catOpts(it.category)}</select>
-                    <input type="date" value="${escapeHtml(normalizeDateISO(it.date || getTodayISO()))}" data-action="edit-review-field" data-idx="${idx}" data-field="date" class="input-field px-2 py-1.5 text-xs sm:w-32">
-                    <div class="flex items-center gap-1">
-                        <input type="number" step="0.01" min="0.01" value="${it.amount}" data-action="edit-review-field" data-idx="${idx}" data-field="amount" class="input-field w-full sm:w-20 px-2 py-1.5 text-xs text-right tabular-nums">
-                        <select data-action="edit-review-field" data-idx="${idx}" data-field="currency" class="input-field modern-select px-1.5 py-1.5 text-xs shrink-0">${curOpts(['UAH', 'USD', 'EUR'].includes(it.currency) ? it.currency : 'UAH')}</select>
-                    </div>
-                </div>
-            </div>`).join('');
-            syncImportSelectAllCheckbox();
-            updateImportSummary();
-        }
         async function handleReceiptUpload(event) {
             const file = event.target.files?.[0]; if (!file) return;
             if (!requireVerifiedAccess()) { event.target.value = ''; return; }
@@ -3534,21 +3639,39 @@
         function isDuplicateExpense(it) {
             return (state.expenses || []).some(ex =>
                 safeDateStr(ex.date) === safeDateStr(it.date) &&
+                (ex.currency || 'UAH') === (it.currency || 'UAH') &&
                 Math.abs((Number(ex.amount) || 0) - (Number(it.amount) || 0)) < 0.01 &&
                 String(ex.title || '').trim().toLowerCase() === String(it.title || '').trim().toLowerCase()
             );
         }
         function openImportReviewModal(items, sourceLabel = 'Чек') {
-            pendingReviewItems = items.map(it => {
-                const dup = isDuplicateExpense(it);
-                return { ...it, checked: !dup, isDuplicate: dup };
+            pendingReviewItems = (Array.isArray(items) ? items : []).map(it => {
+                const normalized = {
+                    ...it,
+                    title: String(it.title || 'Покупка').trim(),
+                    amount: Math.max(0.01, Number(it.amount) || 0.01),
+                    currency: ['UAH', 'USD', 'EUR'].includes(it.currency) ? it.currency : 'UAH',
+                    category: EXPENSE_CATEGORIES.some(c => c.id === it.category) ? it.category : guessExpenseCategory(it.title),
+                    date: normalizeDateISO(it.date || getTodayISO()),
+                    wallet: it.wallet === 'cash' ? 'cash' : 'card'
+                };
+                const dup = isDuplicateExpense(normalized);
+                return { ...normalized, checked: it.checked === undefined ? !dup : Boolean(it.checked), isDuplicate: dup };
             });
-            document.getElementById('import-review-subtitle').textContent = `Источник: ${sourceLabel}. Проверьте перед добавлением.`;
+            const subtitle = document.getElementById('import-review-subtitle');
+            const fileName = document.getElementById('import-review-file-name');
+            const fileDesc = document.getElementById('import-review-file-desc');
+            if (subtitle) subtitle.textContent = `Источник: ${sourceLabel}. Исправьте данные, если распознавание ошиблось.`;
+            if (fileName) fileName.textContent = sourceLabel;
+            if (fileDesc) fileDesc.textContent = `${pendingReviewItems.length} ${pendingReviewItems.length === 1 ? 'позиция' : 'позиций'} распознано · проверьте перед добавлением`;
             renderImportReviewList();
-            document.getElementById('import-review-modal')?.classList.replace('hidden', 'flex');
+            const modal = document.getElementById('import-review-modal');
+            modal?.classList.remove('hidden');
+            modal?.classList.add('flex');
             if (window.lucide) lucide.createIcons();
         }
         function closeImportReviewModal() {
+            closeReceiptReviewDropdowns();
             pendingReviewItems = [];
             const modal = document.getElementById('import-review-modal');
             if (modal) {
@@ -3556,29 +3679,167 @@
                 modal.classList.remove('flex');
             }
         }
+        function syncImportSelectAllCheckbox() {
+            const master = document.getElementById('import-select-all');
+            if (!master) return;
+            const total = pendingReviewItems.length;
+            const checkedCount = pendingReviewItems.filter(x => x.checked).length;
+            master.checked = total > 0 && checkedCount === total;
+            master.indeterminate = checkedCount > 0 && checkedCount < total;
+        }
+        function receiptReviewIcon(icon, symbol = '') {
+            return symbol
+                ? `<span class="ir-select-icon">${escapeHtml(symbol)}</span>`
+                : `<span class="ir-select-icon"><i data-lucide="${escapeHtml(icon || 'circle')}" class="w-3.5 h-3.5"></i></span>`;
+        }
+        function renderReceiptReviewDropdown(idx, field, options, currentValue) {
+            const selected = options.find(o => o.value === currentValue) || options[0];
+            if (!selected) return '';
+            const currentIcon = receiptReviewIcon(selected.icon, selected.symbol || '');
+            const optionsHtml = options.map(option => {
+                const active = option.value === selected.value;
+                const iconHtml = receiptReviewIcon(option.icon, option.symbol || '');
+                return `<button type="button" class="ir-select-option" role="option" data-review-option data-idx="${idx}" data-field="${escapeHtml(field)}" data-value="${escapeHtml(option.value)}" aria-selected="${active ? 'true' : 'false'}">${iconHtml}<span>${escapeHtml(option.label)}</span>${active ? '<span class="ir-option-check">✓</span>' : ''}</button>`;
+            }).join('');
+            return `<div class="ir-select-wrap" data-review-select="${escapeHtml(field)}">
+                <button type="button" class="ir-control ir-select-trigger" data-review-dropdown aria-haspopup="listbox" aria-expanded="false">${currentIcon}<span class="ir-select-current"><span>${escapeHtml(selected.label)}</span></span><svg class="ir-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <div class="ir-select-menu" role="listbox" hidden>${optionsHtml}</div>
+            </div>`;
+        }
+        function updateReceiptReviewDuplicateState(idx) {
+            const item = pendingReviewItems[idx];
+            if (!item) return;
+            item.isDuplicate = isDuplicateExpense(item);
+            const row = document.querySelector(`#import-review-list [data-review-item="${idx}"]`);
+            if (!row) return;
+            row.classList.toggle('duplicate', item.isDuplicate);
+            const existingNote = row.querySelector('.ir-dupnote');
+            if (item.isDuplicate && !existingNote) {
+                row.querySelector('.ir-item-top')?.insertAdjacentHTML('afterend', '<div class="ir-dupnote"><i data-lucide="alert-triangle" class="w-3 h-3"></i> Возможный дубль — проверьте перед добавлением</div>');
+                if (window.lucide) lucide.createIcons();
+            } else if (!item.isDuplicate && existingNote) {
+                existingNote.remove();
+            }
+        }
         function renderImportReviewList() {
-            const listEl = document.getElementById('import-review-list'); if (!listEl) return;
-            const catOpts = cur => EXPENSE_CATEGORIES.map(c => `<option value="${c.id}" ${c.id === cur ? 'selected' : ''}>${c.label}</option>`).join('');
-            listEl.innerHTML = pendingReviewItems.map((it, idx) => `<div class="py-2.5 flex items-center gap-2.5 text-xs">
-                <input type="checkbox" ${it.checked ? 'checked' : ''} data-action="toggle-review-item" data-idx="${idx}" class="w-4 h-4 rounded accent-brand shrink-0">
-                <div class="flex-1 min-w-0">
-                    <input type="text" value="${escapeHtml(it.title)}" data-action="edit-review-field" data-idx="${idx}" data-field="title" class="input-field w-full px-2 py-1 text-xs font-medium">
-                    ${it.isDuplicate ? '<span class="inline-block mt-0.5 text-[10px] font-semibold text-amber-600">Возможный дубль</span>' : ''}
+            const listEl = document.getElementById('import-review-list');
+            if (!listEl) return;
+            const currencyOptions = [
+                { value: 'UAH', label: 'UAH', symbol: '₴' },
+                { value: 'USD', label: 'USD', symbol: '$' },
+                { value: 'EUR', label: 'EUR', symbol: '€' }
+            ];
+            const categoryOptions = EXPENSE_CATEGORIES.map(c => ({ value: c.id, label: c.label, icon: c.icon }));
+            const walletOptions = [
+                { value: 'card', label: 'Карта', icon: 'credit-card' },
+                { value: 'cash', label: 'Наличные', icon: 'wallet' }
+            ];
+            listEl.innerHTML = pendingReviewItems.map((it, idx) => `<article class="ir-item ${it.isDuplicate ? 'duplicate' : ''}" data-review-item="${idx}">
+                <div class="ir-item-top">
+                    <input type="checkbox" ${it.checked ? 'checked' : ''} data-action="toggle-review-item" data-idx="${idx}" class="ir-check" aria-label="Выбрать запись">
+                    <input type="text" value="${escapeHtml(it.title)}" placeholder="Название покупки" aria-label="Название покупки" data-action="edit-review-field" data-idx="${idx}" data-field="title" class="ir-item-name">
+                    <button type="button" class="ir-remove" data-review-remove="${idx}" title="Удалить запись" aria-label="Удалить запись"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </div>
-                <select data-action="edit-review-field" data-idx="${idx}" data-field="category" class="input-field modern-select px-2 py-1 text-xs shrink-0">${catOpts(it.category)}</select>
-                <input type="number" step="0.01" min="0.01" value="${it.amount}" data-action="edit-review-field" data-idx="${idx}" data-field="amount" class="input-field w-20 px-2 py-1 text-xs text-right tabular-nums shrink-0">
-            </div>`).join('');
+                ${it.isDuplicate ? '<div class="ir-dupnote"><i data-lucide="alert-triangle" class="w-3 h-3"></i> Возможный дубль — проверьте перед добавлением</div>' : ''}
+                <div class="ir-fields">
+                    <div class="ir-field"><label class="ir-field-label">Сумма и валюта</label><div class="ir-money"><input type="number" min="0.01" step="0.01" value="${Number(it.amount) || ''}" data-action="edit-review-field" data-idx="${idx}" data-field="amount" class="ir-control tabular-nums" aria-label="Сумма">${renderReceiptReviewDropdown(idx, 'currency', currencyOptions, it.currency)}</div></div>
+                    <div class="ir-field"><label class="ir-field-label">Категория</label>${renderReceiptReviewDropdown(idx, 'category', categoryOptions, it.category)}</div>
+                    <div class="ir-field"><label class="ir-field-label">Дата покупки</label><input type="date" value="${escapeHtml(normalizeDateISO(it.date || getTodayISO()))}" data-action="edit-review-field" data-idx="${idx}" data-field="date" class="ir-control" aria-label="Дата покупки"></div>
+                    <div class="ir-field"><label class="ir-field-label">Счёт списания</label>${renderReceiptReviewDropdown(idx, 'wallet', walletOptions, it.wallet)}</div>
+                </div>
+            </article>`).join('');
+            syncImportSelectAllCheckbox();
             updateImportSummary();
+            if (window.lucide) lucide.createIcons();
         }
         function updateImportSummary() {
-            const sel = pendingReviewItems.filter(x => x.checked);
-            const sum = sel.reduce((a, b) => a + convertAmount(b.amount, b.currency, state.currency), 0);
-            document.getElementById('import-selected-summary').textContent = `Выбрано: ${sel.length} · ${formatMoney(sum, state.currency)}`;
+            const selected = pendingReviewItems.filter(x => x.checked);
+            const countEl = document.getElementById('import-selected-count');
+            const selectedEl = document.getElementById('import-selected-summary');
+            const totalsEl = document.getElementById('import-selected-totals');
+            const addBtn = document.getElementById('import-add-selected');
+            if (countEl) countEl.textContent = `${selected.length} из ${pendingReviewItems.length}`;
+            if (selectedEl) selectedEl.textContent = `Выбрано: ${selected.length}`;
+            const totals = {};
+            selected.forEach(item => {
+                const currency = ['UAH', 'USD', 'EUR'].includes(item.currency) ? item.currency : 'UAH';
+                totals[currency] = (totals[currency] || 0) + (Number(item.amount) || 0);
+            });
+            if (totalsEl) {
+                const order = ['UAH', 'USD', 'EUR'];
+                totalsEl.innerHTML = order.filter(currency => totals[currency] !== undefined)
+                    .map(currency => `<span class="ir-total-pill">${formatMoney(totals[currency], currency)}</span>`).join('')
+                    || '<span class="ir-total-pill">Нет выбранных записей</span>';
+            }
+            if (addBtn) {
+                addBtn.textContent = `Добавить выбранные (${selected.length})`;
+                addBtn.disabled = selected.length === 0;
+            }
         }
-        function toggleAllReviewItems(val) { pendingReviewItems.forEach(x => x.checked = val); renderImportReviewList(); }
+        function toggleAllReviewItems(value) {
+            pendingReviewItems.forEach(item => item.checked = Boolean(value));
+            renderImportReviewList();
+        }
+        function closeReceiptReviewDropdowns() {
+            document.querySelectorAll('#import-review-modal .ir-select-wrap').forEach(wrap => {
+                wrap.classList.remove('open');
+                wrap.closest('.ir-item')?.classList.remove('open');
+                wrap.querySelector('.ir-select-trigger')?.setAttribute('aria-expanded', 'false');
+                const menu = wrap.querySelector('.ir-select-menu');
+                if (menu) menu.hidden = true;
+            });
+        }
+        function toggleReceiptReviewDropdown(trigger) {
+            const wrap = trigger?.closest('.ir-select-wrap');
+            if (!wrap) return;
+            const wasOpen = trigger.getAttribute('aria-expanded') === 'true';
+            closeReceiptReviewDropdowns();
+            if (wasOpen) return;
+            const menu = wrap.querySelector('.ir-select-menu');
+            if (!menu) return;
+            wrap.classList.add('open');
+            wrap.closest('.ir-item')?.classList.add('open');
+            trigger.setAttribute('aria-expanded', 'true');
+            menu.hidden = false;
+            const rect = trigger.getBoundingClientRect();
+            const maxHeight = Math.min(240, Math.max(120, window.innerHeight - 32));
+            menu.style.maxHeight = `${maxHeight}px`;
+            const menuHeight = Math.min(menu.scrollHeight || maxHeight, maxHeight);
+            const openAbove = rect.bottom + 7 + menuHeight > window.innerHeight - 12 && rect.top - menuHeight - 7 > 12;
+            const top = openAbove ? rect.top - menuHeight - 7 : Math.min(rect.bottom + 7, window.innerHeight - menuHeight - 12);
+            const width = Math.max(rect.width, Math.min(260, window.innerWidth - 24));
+            const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+            menu.style.top = `${top}px`;
+            menu.style.left = `${left}px`;
+            menu.style.minWidth = `${Math.min(rect.width, window.innerWidth - 24)}px`;
+            menu.querySelector('[aria-selected="true"]')?.focus();
+        }
+        function setReceiptReviewField(idx, field, value) {
+            const item = pendingReviewItems[idx];
+            if (!item) return;
+            if (field === 'currency') item.currency = ['UAH', 'USD', 'EUR'].includes(value) ? value : 'UAH';
+            else if (field === 'category') item.category = EXPENSE_CATEGORIES.some(c => c.id === value) ? value : 'other';
+            else if (field === 'wallet') item.wallet = value === 'cash' ? 'cash' : 'card';
+            if (field === 'currency') updateReceiptReviewDuplicateState(idx);
+            closeReceiptReviewDropdowns();
+            renderImportReviewList();
+        }
+        function addManualReceiptReviewItem() {
+            const idx = pendingReviewItems.length;
+            pendingReviewItems.push({ title: 'Покупка', amount: 0.01, currency: 'UAH', category: 'other', date: getTodayISO(), wallet: 'card', checked: true, isDuplicate: false });
+            renderImportReviewList();
+            const input = document.querySelector(`#import-review-list [data-review-item="${idx}"] .ir-item-name`);
+            input?.focus();
+            input?.select();
+        }
+        function removeReceiptReviewItem(idx) {
+            if (idx < 0 || idx >= pendingReviewItems.length) return;
+            pendingReviewItems.splice(idx, 1);
+            renderImportReviewList();
+        }
         function confirmImportReviewItems() {
             if (!requireVerifiedAccess()) return;
-            const toAdd = pendingReviewItems.filter(x => x.checked && Number(x.amount) > 0);
+            const toAdd = pendingReviewItems.filter(x => x.checked && Number(x.amount) > 0 && String(x.title || '').trim());
             if (!toAdd.length) return closeImportReviewModal();
             const newDocs = [];
             toAdd.forEach((it, idx) => {
@@ -3590,7 +3851,7 @@
                     amount: Number(Number(it.amount).toFixed(2)),
                     currency: ['UAH', 'USD', 'EUR'].includes(it.currency) ? it.currency : 'UAH',
                     category: cat,
-                    wallet: 'card',
+                    wallet: it.wallet === 'cash' ? 'cash' : 'card',
                     date: normalizeDateISO(it.date || getTodayISO())
                 };
                 state.expenses.push(ex);
@@ -4411,6 +4672,22 @@
                 if (!e.target.closest('#dd-cat-wrap') && !e.target.closest('#dd-period-wrap')) {
                     closeAllCustomDropdowns();
                 }
+                const reviewOption = e.target.closest('#import-review-modal [data-review-option]');
+                if (reviewOption) {
+                    setReceiptReviewField(parseInt(reviewOption.dataset.idx, 10), reviewOption.dataset.field, reviewOption.dataset.value);
+                    return;
+                }
+                const reviewTrigger = e.target.closest('#import-review-modal [data-review-dropdown]');
+                if (reviewTrigger) {
+                    toggleReceiptReviewDropdown(reviewTrigger);
+                    return;
+                }
+                const reviewRemove = e.target.closest('#import-review-modal [data-review-remove]');
+                if (reviewRemove) {
+                    removeReceiptReviewItem(parseInt(reviewRemove.dataset.reviewRemove, 10));
+                    return;
+                }
+                if (!e.target.closest('#import-review-modal .ir-select-wrap')) closeReceiptReviewDropdowns();
                 const btn = e.target.closest('[data-action]');
                 if (!btn) return;
                 const action = btn.dataset.action;
@@ -4431,7 +4708,11 @@
                 const el = e.target;
                 if (el.dataset?.action === 'toggle-review-item') {
                     const idx = parseInt(el.dataset.idx, 10);
-                    if (pendingReviewItems[idx]) { pendingReviewItems[idx].checked = el.checked; updateImportSummary(); }
+                    if (pendingReviewItems[idx]) {
+                        pendingReviewItems[idx].checked = el.checked;
+                        syncImportSelectAllCheckbox();
+                        updateImportSummary();
+                    }
                 } else if (el.dataset?.action === 'edit-review-field') {
                     const idx = parseInt(el.dataset.idx, 10);
                     const field = el.dataset.field;
@@ -4440,17 +4721,23 @@
                         const v = Math.max(0.01, parseFloat(el.value) || 0.01);
                         pendingReviewItems[idx].amount = v;
                         el.value = v;
-                        updateImportSummary();
                     } else if (field === 'currency') {
                         pendingReviewItems[idx].currency = ['UAH', 'USD', 'EUR'].includes(el.value) ? el.value : 'UAH';
-                        updateImportSummary();
                     } else if (field === 'date') {
                         pendingReviewItems[idx].date = normalizeDateISO(el.value || getTodayISO());
                     } else {
                         pendingReviewItems[idx][field] = el.value;
                     }
+                    if (['title', 'amount', 'currency', 'date'].includes(field)) updateReceiptReviewDuplicateState(idx);
+                    updateImportSummary();
                 }
             });
+            document.addEventListener('scroll', e => {
+                const target = e.target;
+                const isModalOrPageScroll = target === document || target === document.documentElement || target === document.body || target?.id === 'import-review-modal' || target?.classList?.contains('ir-dialog');
+                if (isModalOrPageScroll && document.querySelector('#import-review-modal .ir-select-wrap.open')) closeReceiptReviewDropdowns();
+            }, true);
+            window.addEventListener('resize', closeReceiptReviewDropdowns, { passive: true });
             MODAL_CLOSERS.forEach(([modalId, closeFn]) => {
                 if (modalId === 'cloud-merge-modal') return;
                 document.getElementById(modalId)?.addEventListener('click', e => {
@@ -4458,7 +4745,25 @@
                 });
             });
             document.addEventListener('keydown', e => {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    const option = e.target.closest('#import-review-modal [data-review-option]');
+                    if (option) {
+                        const options = [...option.parentElement.querySelectorAll('[data-review-option]')];
+                        const current = options.indexOf(option);
+                        const next = (current + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+                        if (options.length) { e.preventDefault(); options[next].focus(); }
+                        return;
+                    }
+                    const trigger = e.target.closest('#import-review-modal [data-review-dropdown]');
+                    if (trigger && e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        toggleReceiptReviewDropdown(trigger);
+                        return;
+                    }
+                }
                 if (e.key !== 'Escape') return;
+                const reviewDropdownOpen = document.querySelector('#import-review-modal .ir-select-wrap.open');
+                if (reviewDropdownOpen) { closeReceiptReviewDropdowns(); return; }
                 closeAllCustomDropdowns();
                 for (const [modalId, closeFn] of MODAL_CLOSERS) {
                     if (modalId === 'cloud-merge-modal') continue;
