@@ -1068,8 +1068,8 @@
         const NBU_REFRESH_MS = 6 * 60 * 60 * 1000;
         const EXPENSE_PAGE_SIZE = 50;
         const MAX_RECEIPT_IMAGE_BYTES = 15 * 1024 * 1024;
-        const MAX_RECEIPT_PDF_BYTES = 10 * 1024 * 1024;
-        const RECEIPT_PROXY_URL = '';
+        const MAX_RECEIPT_PDF_BYTES = 7 * 1024 * 1024;
+        const RECEIPT_PROXY_URL = 'https://fintrack-receipt.vladnovokhatskyu2001.workers.dev';
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyB4AbJkzUDiXdgrV4ZmBAq2-NuPynYuwjE",
             authDomain: "fintrack-ccc99.firebaseapp.com",
@@ -1777,7 +1777,7 @@
         }
         async function computeImageHash(base64Data) {
             try {
-                const sample = String(base64Data || '').slice(0, 200000);
+                const sample = String(base64Data || '');
                 const buf = new TextEncoder().encode(sample);
                 const digest = await crypto.subtle.digest('SHA-256', buf);
                 return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -2319,6 +2319,7 @@
                 fbAuth = firebase.auth();
                 try { fbAuth.languageCode = 'ru'; } catch (_) {}
                 fbDb = firebase.firestore();
+                fbDb.enablePersistence({ synchronizeTabs: true }).catch(err => console.warn('Offline cache unavailable:', err.code));
                 fbAuth.onAuthStateChanged(user => {
                     clearCloudSubscriptions();
                     if (depositCalcSaveTimer) { clearTimeout(depositCalcSaveTimer); depositCalcSaveTimer = null; }
@@ -3501,7 +3502,9 @@
                 String((isExp ? x.title : x.note) || '').toLowerCase().trim() === itemTitle
             );
         }
+        let importWallet = 'card';
         function openImportReviewModal(items, sourceLabel) {
+            importWallet = 'card';
             const validCats = new Set(EXPENSE_CATEGORIES.map(c => c.id));
             pendingReviewItems = (items || []).map(it => {
                 const kind = ['expense', 'deposit', 'income'].includes(it.kind) ? it.kind : 'expense';
@@ -3522,7 +3525,8 @@
         function renderImportReviewList() {
             const listEl = document.getElementById('import-review-list');
             if (!listEl) return;
-            listEl.innerHTML = pendingReviewItems.map((it, i) => `<div class="py-2.5 flex items-center gap-2.5 text-xs"><input type="checkbox" ${it.selected ? 'checked' : ''} onchange="pendingReviewItems[${i}].selected=this.checked;updateImportSelectedSummary()" class="w-4 h-4 rounded accent-brand shrink-0"><input type="text" value="${escapeHtml(it.title)}" onchange="pendingReviewItems[${i}].title=this.value" class="input-field flex-1 min-w-0 px-2.5 py-1.5 text-xs"><input type="number" step="0.01" value="${it.amount}" onchange="pendingReviewItems[${i}].amount=parseFloat(this.value)||0;updateImportSelectedSummary()" class="input-field w-24 px-2 py-1.5 text-xs font-semibold tabular-nums"><select onchange="pendingReviewItems[${i}].category=this.value" class="input-field modern-select px-2 py-1.5 text-xs">${EXPENSE_CATEGORIES.map(c => `<option value="${c.id}" ${c.id === it.category ? 'selected' : ''}>${c.label}</option>`).join('')}</select><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 ${it.dup ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">${it.dup ? 'Дубль' : 'Новая'}</span></div>`).join('');
+            const walletPicker = `<label class="py-2.5 flex items-center gap-2 text-xs font-semibold">Оплачено:<select onchange="importWallet=this.value" class="input-field modern-select px-2 py-1.5 text-xs"><option value="card" ${importWallet === 'card' ? 'selected' : ''}>${WALLET_LABELS.card}</option><option value="cash" ${importWallet === 'cash' ? 'selected' : ''}>${WALLET_LABELS.cash}</option></select></label>`;
+            listEl.innerHTML = walletPicker + pendingReviewItems.map((it, i) => `<div class="py-2.5 flex items-center gap-2.5 text-xs"><input type="checkbox" ${it.selected ? 'checked' : ''} onchange="pendingReviewItems[${i}].selected=this.checked;updateImportSelectedSummary()" class="w-4 h-4 rounded accent-brand shrink-0"><input type="text" value="${escapeHtml(it.title)}" onchange="pendingReviewItems[${i}].title=this.value" class="input-field flex-1 min-w-0 px-2.5 py-1.5 text-xs"><input type="number" step="0.01" value="${it.amount}" onchange="pendingReviewItems[${i}].amount=parseFloat(this.value)||0;updateImportSelectedSummary()" class="input-field w-24 px-2 py-1.5 text-xs font-semibold tabular-nums"><select onchange="pendingReviewItems[${i}].category=this.value" class="input-field modern-select px-2 py-1.5 text-xs">${EXPENSE_CATEGORIES.map(c => `<option value="${c.id}" ${c.id === it.category ? 'selected' : ''}>${c.label}</option>`).join('')}</select><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 ${it.dup ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">${it.dup ? 'Дубль' : 'Новая'}</span></div>`).join('');
             updateImportSelectedSummary();
         }
         function toggleAllReviewItems(checked) { pendingReviewItems.forEach(x => { x.selected = checked; }); renderImportReviewList(); }
@@ -3535,7 +3539,7 @@
             const baseTs = Date.now();
             chosen.forEach((it, idx) => {
                 if (it.kind === 'expense') {
-                    const ex = { id: generateId('ex'), createdAt: baseTs + idx, title: it.title, amount: Number(it.amount.toFixed(2)), currency: it.currency, category: it.category || 'other', wallet: 'card', date: normalizeDateISO(it.date) };
+                    const ex = { id: generateId('ex'), createdAt: baseTs + idx, title: it.title, amount: Number(it.amount.toFixed(2)), currency: it.currency, category: it.category || 'other', wallet: importWallet, date: normalizeDateISO(it.date) };
                     state.expenses.push(ex);
                     saveDocToCollection('expenses', ex);
                     learnCategoryRule(it.title, it.category);
@@ -3603,7 +3607,7 @@
             }
             const maxBytes = isPdf ? MAX_RECEIPT_PDF_BYTES : MAX_RECEIPT_IMAGE_BYTES;
             if (file.size > maxBytes) {
-                showToast(isPdf ? 'PDF слишком большой (макс. 10 МБ)' : 'Файл слишком большой (макс. 15 МБ)', 'error');
+                showToast(isPdf ? 'PDF слишком большой (макс. 7 МБ)' : 'Файл слишком большой (макс. 15 МБ)', 'error');
                 return;
             }
             const statusEl = document.getElementById('receipt-status'), btn = document.getElementById('btn-scan-receipt');
@@ -3632,14 +3636,23 @@
                     if (statusEl) statusEl.textContent = 'Укажите RECEIPT_PROXY_URL для авто-сканирования чеков';
                     return;
                 }
+                const idToken = await currentUser.getIdToken();
+                const today = getTodayISO();
+                const prompt = 'Распознай чек. Верни только JSON вида {"items":[{"kind":"expense","title":"название","amount":12.5,"currency":"UAH","date":"YYYY-MM-DD","category":"groceries"}]}. '
+                    + 'kind всегда "expense". amount: итоговая сумма позиции числом с учётом скидки. currency: UAH, USD или EUR. '
+                    + 'category: ' + EXPENSE_CATEGORIES.map(c => c.id).join(', ') + '. date: дата чека, если её не видно, то ' + today + '. '
+                    + 'Не добавляй строки итога, налогов, сдачи и оплаты.';
                 const response = await fetch(RECEIPT_PROXY_URL, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ mimeType, base64Data, today: getTodayISO() })
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken },
+                    body: JSON.stringify({ mimeType, base64Data, prompt })
                 });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const data = await response.json();
-                const items = Array.isArray(data?.items) ? data.items : [];
+                const data = await response.json().catch(() => null);
+                if (!response.ok) throw new Error(data?.error || `HTTP ${response.status}`);
+                const text = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+                let parsed = null;
+                try { parsed = JSON.parse(text.replace(/```(?:json)?/g, '').trim()); } catch (_) { throw new Error('Модель вернула непонятный ответ, попробуйте ещё раз'); }
+                const items = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
                 if (!items.length) throw new Error('Не удалось найти позиции в чеке');
                 if (hash) saveOcrCacheEntry(hash, items);
                 openImportReviewModal(items, file.name);
