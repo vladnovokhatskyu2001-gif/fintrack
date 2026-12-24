@@ -44,7 +44,6 @@
     <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
     <style>
         body { font-family: 'Inter', system-ui, -apple-system, sans-serif; transition: background-color 0.2s ease, color 0.2s ease; }
-        /* Тема: Ледяная сталь */
         html.light body { background: linear-gradient(135deg, #E2E8F0 0%, #F1F5F9 45%, #F8FAFC 100%) fixed; color: #1E293B; }
         html.dark body { background: linear-gradient(135deg, #090D14 0%, #0F172A 50%, #0B1120 100%) fixed; color: #F1F5F9; }
         .card { border-radius: 20px; background-color: rgba(255, 255, 255, 0.74); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.36); box-shadow: 0 10px 28px -16px rgba(15, 23, 42, 0.14); }
@@ -55,7 +54,6 @@
         html.dark .input-field { border-color: rgba(148, 163, 184, 0.24); background-color: rgba(15, 23, 42, 0.72); color: #F1F5F9; }
         .input-field:focus { outline: none; border-color: #334155; box-shadow: 0 0 0 3px rgba(51, 65, 85, 0.18); }
         html.dark .input-field:focus { border-color: #94A3B8; box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.25); }
-        /* Современные выпадающие списки без системных стрелок 2000-х */
         select.modern-select {
             appearance: none;
             -webkit-appearance: none;
@@ -77,7 +75,7 @@
 <body class="min-h-screen antialiased pb-20 md:pb-10">
     <div id="toast-container" class="fixed top-20 right-4 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-    <!-- Экран обязательного входа / регистрации (виден до авторизации) -->
+    <!-- Экран обязательного входа / регистрации -->
     <div id="auth-gate" class="fixed inset-0 z-[55] overflow-y-auto bg-slate-200/70 dark:bg-[#090D14]/85 backdrop-blur-md">
         <button type="button" onclick="toggleTheme()" title="Сменить тему" aria-label="Сменить тему"
             class="fixed top-4 right-4 z-10 w-10 h-10 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 shadow-sm transition">
@@ -87,7 +85,6 @@
 
         <div class="min-h-full flex items-center justify-center p-4 py-12">
             <div class="card max-w-sm w-full p-6 sm:p-7 space-y-5">
-                <!-- Логотип: Ледяная сталь -->
                 <div class="flex flex-col items-center text-center gap-2">
                     <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-200 via-slate-400 to-slate-700 dark:from-slate-500 dark:via-slate-700 dark:to-slate-900 p-[1.5px] shadow-md shadow-slate-500/20">
                         <div class="w-full h-full rounded-[14.5px] bg-gradient-to-br from-white/95 via-slate-100/85 to-slate-200/90 dark:from-slate-800/90 dark:via-slate-900/90 dark:to-slate-950 flex items-center justify-center text-slate-800 dark:text-slate-100">
@@ -104,13 +101,11 @@
                     </p>
                 </div>
 
-                <!-- Состояние проверки сессии (предотвращает мигание формы при F5) -->
                 <div id="auth-gate-loading" class="py-6 flex flex-col items-center justify-center gap-3 text-xs text-slate-500 dark:text-slate-400">
                     <div class="w-7 h-7 rounded-full border-2 border-slate-300 dark:border-slate-700 border-t-brand animate-spin"></div>
                     <span>Проверяем сессию...</span>
                 </div>
 
-                <!-- Форма входа / регистрации -->
                 <div id="auth-gate-content" class="hidden space-y-4">
                     <div class="flex p-1 rounded-xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800">
                         <button type="button" id="gate-tab-login" onclick="setGateAuthMode('login')" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition">Вход</button>
@@ -172,7 +167,7 @@
         </div>
     </div>
 
-    <!-- Модалка подтверждения почты (нельзя закрыть Esc или кликом мимо) -->
+    <!-- Модалка подтверждения почты -->
     <div id="verify-modal" class="fixed inset-0 z-[65] hidden items-center justify-center overflow-y-auto p-4 bg-slate-900/55 dark:bg-black/75 backdrop-blur-md">
         <div class="card max-w-sm w-full p-6 space-y-4 text-center my-auto">
             <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-income mx-auto flex items-center justify-center">
@@ -214,7 +209,6 @@
     <header class="sticky top-0 z-30 h-16 bg-slate-100/80 dark:bg-[#0B1120]/80 backdrop-blur-xl border-b border-slate-300/60 dark:border-slate-700/40">
         <div class="max-w-7xl mx-auto h-full px-4 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 shrink-0">
-                <!-- Иконка: Ледяная сталь -->
                 <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-slate-200 via-slate-400 to-slate-700 dark:from-slate-500 dark:via-slate-700 dark:to-slate-900 p-[1.5px] shadow-md shadow-slate-500/20">
                     <div class="w-full h-full rounded-[10.5px] bg-gradient-to-br from-white/90 via-slate-100/80 to-slate-200/90 dark:from-slate-800/90 dark:via-slate-900/90 dark:to-slate-950 flex items-center justify-center text-slate-800 dark:text-slate-100">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -279,7 +273,6 @@
                 </div>
             </div>
 
-            <!-- Спокойная нейтральная карточка общего баланса и кошельков -->
             <div class="hero-card p-5 sm:p-6 space-y-5">
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div>
@@ -290,11 +283,14 @@
                         <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-3">Общий баланс</div>
                         <div id="wallets-total" class="text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight mt-1 text-slate-900 dark:text-white">0 ₴</div>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-wallet-all" onclick="selectWalletFilter('all')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 dark:bg-slate-200 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-sm transition">
                             Все счета
                         </button>
-                        <button onclick="openOpModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <button type="button" onclick="openTransferModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Перевод
+                        </button>
+                        <button type="button" onclick="openOpModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 text-xs font-semibold flex items-center gap-1.5 transition">
                             <i data-lucide="plus" class="w-4 h-4"></i> Операция
                         </button>
                     </div>
@@ -363,7 +359,6 @@
                 </div>
             </div>
 
-            <!-- Две колонки: Траты за месяц и Лимит месяца / в день -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="card p-5 cursor-pointer hover:border-red-300 dark:hover:border-red-900/70 focus:outline-none focus:ring-2 focus:ring-red-300 transition" role="button" tabindex="0" aria-label="Перейти к журналу трат" onclick="switchTab('expenses')" onkeydown="handleCardKeydown(event, () => switchTab('expenses'))">
                     <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -391,7 +386,6 @@
                 </div>
             </div>
 
-            <!-- Цели по накоплениям + калькулятор % -->
             <div class="card p-5 sm:p-6 space-y-4">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div class="flex-1 min-w-0">
@@ -571,7 +565,6 @@
                         <input type="hidden" id="exp-category" value="groceries">
                         <input type="hidden" id="exp-wallet" value="card">
 
-                        <!-- Ряд 1: На что + Сумма + Валюта -->
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                             <div class="md:col-span-6">
                                 <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">На что потратил</label>
@@ -591,13 +584,11 @@
                             </div>
                         </div>
 
-                        <!-- Ряд 2: Категории в 1 клик -->
                         <div class="space-y-1.5">
                             <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Категория</label>
                             <div id="exp-category-chips" class="flex flex-wrap gap-1.5"></div>
                         </div>
 
-                        <!-- Ряд 3: Счёт списания + Дата + Кнопки -->
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end pt-3 border-t border-slate-200/80 dark:border-slate-800">
                             <div class="md:col-span-4">
                                 <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Счёт списания</label>
@@ -640,7 +631,6 @@
                             <input type="text" id="exp-search" oninput="resetExpensesPagination();renderExpensesList()" placeholder="Поиск..." class="input-field w-full pl-8 pr-3 py-2 text-xs font-medium bg-slate-50/80 dark:bg-slate-900/80 border-slate-200/80 dark:border-slate-800">
                         </div>
 
-                        <!-- Кастомный список: Категория -->
                         <div class="relative" id="dd-cat-wrap">
                             <input type="hidden" id="exp-filter-cat" value="all">
                             <button type="button" onclick="toggleCustomDropdown('dd-cat')" class="w-full px-3 py-2 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 hover:bg-white dark:bg-slate-900/80 dark:hover:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 transition focus:outline-none focus:ring-2 focus:ring-brand/20">
@@ -653,7 +643,6 @@
                             <div id="dd-cat-menu" class="hidden absolute left-0 right-0 sm:right-auto sm:min-w-[220px] mt-1.5 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-slate-900/15 dark:shadow-black/60 z-50 max-h-80 overflow-y-auto animate-fade"></div>
                         </div>
 
-                        <!-- Кастомный список: Период -->
                         <div class="relative" id="dd-period-wrap">
                             <input type="hidden" id="exp-filter-period" value="all">
                             <button type="button" onclick="toggleCustomDropdown('dd-period')" class="w-full px-3 py-2 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 hover:bg-white dark:bg-slate-900/80 dark:hover:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 transition focus:outline-none focus:ring-2 focus:ring-brand/20">
@@ -715,9 +704,22 @@
 
                 <div class="card p-5 space-y-4">
                     <div>
-                        <h2 class="text-sm font-bold">Сброс данных</h2>
+                        <h2 class="text-sm font-bold">Экспорт и резервная копия</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Скачайте данные в JSON или CSV для отчёта</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i><span>JSON бэкап</span>
+                        </button>
+                        <button type="button" onclick="exportExpensesCSV()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i><span>CSV траты</span>
+                        </button>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800/70 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-bold text-slate-800 dark:text-slate-200">Сброс данных</h3>
+                            <p class="text-[11px] text-slate-500">Удалит операции, траты и архивы</p>
+                        </div>
                         <button onclick="openResetModal()" class="px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-950/30 text-expense text-xs font-semibold hover:bg-red-100 dark:hover:bg-red-950/50 transition">Очистить</button>
                     </div>
                 </div>
@@ -837,6 +839,62 @@
                 <div class="flex gap-2 pt-2">
                     <button type="button" onclick="closeOpModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">Отмена</button>
                     <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 text-xs font-semibold shadow-sm transition">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модалка перевода между счетами -->
+    <div id="transfer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="card max-w-md w-full p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold">Перевод между счетами</h3>
+                <button type="button" onclick="closeTransferModal()" title="Закрыть" aria-label="Закрыть" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="transfer-form" onsubmit="handleSaveTransfer(event)" class="space-y-3.5">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Откуда</label>
+                        <select id="tr-from" class="input-field modern-select w-full px-3 py-2 text-sm">
+                            <option value="card">Карта</option>
+                            <option value="cash">Наличные</option>
+                            <option value="deposit">Отложено</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Куда</label>
+                        <select id="tr-to" class="input-field modern-select w-full px-3 py-2 text-sm">
+                            <option value="deposit">Отложено</option>
+                            <option value="card">Карта</option>
+                            <option value="cash">Наличные</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-2">
+                        <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Сумма</label>
+                        <input type="number" id="tr-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field w-full px-3 py-2 text-sm font-bold tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Валюта</label>
+                        <select id="tr-currency" class="input-field modern-select w-full px-2.5 py-2 text-sm">
+                            <option value="UAH">UAH</option>
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Дата</label>
+                    <input type="date" id="tr-date" required class="input-field w-full px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Комментарий</label>
+                    <input type="text" id="tr-note" placeholder="Например: Пополнение подушки" class="input-field w-full px-3 py-2 text-sm">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeTransferModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Отмена</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand text-white text-xs font-semibold shadow-sm">Перевести</button>
                 </div>
             </form>
         </div>
@@ -980,7 +1038,6 @@
         </div>
     </div>
 
-
     <div id="cloud-merge-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
         <div class="card max-w-md w-full p-5 space-y-4">
             <div class="flex items-start gap-3">
@@ -1078,27 +1135,7 @@
             };
         }
 
-        let state = {
-            currency: 'UAH',
-            chartCurrency: 'UAH',
-            theme: 'light',
-            privacyMode: false,
-            monthlyBudget: 0,
-            monthlyBudgetCurrency: 'UAH',
-            rates: { USD: 41.5, EUR: 45.0, UAH: 1, updatedAt: 0 },
-            goal: createDefaultGoal(),
-            goals: [createDefaultGoal()],
-            activeGoalId: 'goal_main',
-            categoryRules: {},
-            depositCalc: createDefaultDepositCalc('UAH', false),
-            monthlyArchives: {},
-            lastOpenedMonth: '',
-            dismissedMonthlyBannerFor: '',
-            expenseTemplates: [],
-            operations: [],
-            expenses: []
-        };
-
+        let state = createDefaultState();
         let ocrCache = {};
         let fbAuth = null, fbDb = null, currentUser = null;
         let lastSignedInUid = null;
@@ -1232,6 +1269,102 @@
             } else {
                 lastDefaultTodayISO = nowToday;
             }
+        }
+
+        function exportBackupJSON() {
+            if (!requireVerifiedAccess()) return;
+            const payload = {
+                app: 'FinTrack',
+                exportedAt: new Date().toISOString(),
+                state
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fintrack-backup-${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON бэкап скачан');
+        }
+        function exportExpensesCSV() {
+            if (!requireVerifiedAccess()) return;
+            const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const rows = [['Дата', 'Название', 'Категория', 'Счёт', 'Сумма', 'Валюта']];
+            [...(state.expenses || [])]
+                .sort((a, b) => safeDateStr(b.date).localeCompare(safeDateStr(a.date)))
+                .forEach(ex => {
+                    rows.push([
+                        safeDateStr(ex.date),
+                        ex.title || '',
+                        getCatMeta(ex.category).label,
+                        WALLET_LABELS[ex.wallet] || '',
+                        ex.amount,
+                        ex.currency || 'UAH'
+                    ]);
+                });
+            const csv = '\uFEFF' + rows.map(r => r.map(escCsv).join(';')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fintrack-expenses-${getTodayISO()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV отчёт скачан');
+        }
+
+        function openTransferModal() {
+            if (!requireVerifiedAccess()) return;
+            document.getElementById('transfer-form')?.reset();
+            document.getElementById('tr-from').value = 'card';
+            document.getElementById('tr-to').value = 'deposit';
+            document.getElementById('tr-currency').value = state.currency || 'UAH';
+            document.getElementById('tr-date').value = getTodayISO();
+            document.getElementById('transfer-modal')?.classList.replace('hidden', 'flex');
+            if (window.lucide) lucide.createIcons();
+            setTimeout(() => document.getElementById('tr-amount')?.focus(), 50);
+        }
+        function closeTransferModal() { document.getElementById('transfer-modal')?.classList.replace('flex', 'hidden'); }
+        function handleSaveTransfer(e) {
+            e.preventDefault();
+            if (!requireVerifiedAccess()) return;
+            const fromW = normalizeWallet(document.getElementById('tr-from').value);
+            const toW = normalizeWallet(document.getElementById('tr-to').value);
+            if (fromW === toW) return showToast('Выберите разные счета для перевода', 'error');
+            const amount = parseFloat(document.getElementById('tr-amount').value);
+            if (!Number.isFinite(amount) || amount <= 0) return showToast('Введите корректную сумму', 'error');
+            const currency = ['UAH', 'USD', 'EUR'].includes(document.getElementById('tr-currency').value) ? document.getElementById('tr-currency').value : 'UAH';
+            const date = normalizeDateISO(document.getElementById('tr-date').value || getTodayISO());
+            const noteBase = (document.getElementById('tr-note').value || '').trim();
+            const now = Date.now();
+            const outOp = {
+                id: generateId('op'),
+                createdAt: now,
+                type: 'payout',
+                wallet: fromW,
+                date,
+                amount: Number(amount.toFixed(2)),
+                currency,
+                note: noteBase ? `${noteBase} → ${WALLET_LABELS[toW]}` : `Перевод → ${WALLET_LABELS[toW]}`
+            };
+            const inOp = {
+                id: generateId('op'),
+                createdAt: now + 1,
+                type: 'deposit',
+                wallet: toW,
+                date,
+                amount: Number(amount.toFixed(2)),
+                currency,
+                note: noteBase ? `${noteBase} ← ${WALLET_LABELS[fromW]}` : `Перевод ← ${WALLET_LABELS[fromW]}`
+            };
+            state.operations.push(outOp, inOp);
+            saveDocToCollection('operations', outOp);
+            saveDocToCollection('operations', inOp);
+            saveState();
+            closeTransferModal();
+            renderAll();
+            showToast(`Переведено ${formatMoney(amount, currency)}: ${WALLET_LABELS[fromW]} → ${WALLET_LABELS[toW]}`);
         }
 
         function toggleExpenseComposer() {
@@ -2453,10 +2586,6 @@
                 btn.onclick = () => requireVerifiedAccess();
             }
         }
-        function openAuthModal(m) {
-            if (!isVerifiedSession()) showAuthGate(m === 'signup' ? 'signup' : 'login');
-        }
-        function closeAuthModal() {}
         function openAccountModal() {
             if (!requireVerifiedAccess()) return;
             const emailEl = document.getElementById('account-modal-email');
@@ -2589,7 +2718,6 @@
         function setCurrency(c) {
             if (!['UAH', 'USD', 'EUR'].includes(c)) return;
             state.currency = c;
-            // Deposit calc keeps exact baseAmount/baseCurrency to avoid rounding drift on repeated currency toggles
             state.depositCalc = normalizeDepositCalcState(state.depositCalc, c, state.depositCalc?.open);
             syncDepositCalcInputs();
             saveState();
@@ -3137,7 +3265,6 @@
             const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
             const legendColor = isDark ? '#CBD5E1' : '#334155';
 
-            // Group daily deltas to avoid duplicate dates on the X-axis
             const dailyMap = new Map();
             const addDay = (dateVal, dBal, dExp) => {
                 const d = safeDateStr(dateVal);
@@ -3385,472 +3512,389 @@
                 const aiCat = validCats.has(it.category) ? it.category : '';
                 const guessedCat = guessExpenseCategory(title);
                 const category = learnedCat || (aiCat && !(aiCat === 'other' && guessedCat !== 'other') ? aiCat : guessedCat);
-                return { selected: !dup, dup, kind, title, amount: Number(it.amount) || 0, currency: ['UAH', 'USD', 'EUR'].includes(it.currency) ? it.currency : 'UAH', date: normalizeDateISO(it.date), category };
+                return { selected: !dup, dup, kind, title, amount: Number(it.amount) || 0, currency: ['UAH', 'USD', 'EUR'].includes(it.currency) ? it.currency : 'UAH', date: normalizeDateISO(it.date || getTodayISO()), category };
             });
-            document.getElementById('import-review-subtitle').textContent = `${sourceLabel} · Строк: ${pendingReviewItems.length}`;
+            document.getElementById('import-review-subtitle').textContent = `${sourceLabel} · найдено ${pendingReviewItems.length}`;
             renderImportReviewList();
             document.getElementById('import-review-modal')?.classList.replace('hidden', 'flex');
         }
-        function closeImportReviewModal() {
-            pendingReviewItems = [];
-            document.getElementById('import-review-modal')?.classList.replace('flex', 'hidden');
-        }
-        function toggleAllReviewItems(ch) { pendingReviewItems.forEach(x => x.selected = ch); renderImportReviewList(); }
+        function closeImportReviewModal() { pendingReviewItems = []; document.getElementById('import-review-modal')?.classList.replace('flex', 'hidden'); }
         function renderImportReviewList() {
-            const wrap = document.getElementById('import-review-list');
-            if (!wrap) return;
-            wrap.innerHTML = pendingReviewItems.map((it, idx) => {
-                const catOpts = EXPENSE_CATEGORIES.map(c => `<option value="${c.id}" ${c.id === it.category ? 'selected' : ''}>${c.label}</option>`).join('');
-                return `<div class="py-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-xs ${it.dup ? 'opacity-70' : ''}">
-                    <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
-                        <input type="checkbox" data-review-idx="${idx}" data-review-field="selected" ${it.selected ? 'checked' : ''} class="w-4 h-4 mt-0.5 sm:mt-0 rounded accent-brand shrink-0">
-                        <div class="min-w-0 flex-1">
-                            <div class="font-medium text-slate-900 dark:text-slate-100 truncate">${escapeHtml(it.title)} ${it.dup ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px]">дубль</span>' : ''}</div>
-                            <div class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">${formatDate(it.date)} · <span class="font-semibold text-slate-700 dark:text-slate-200">${formatMoney(it.amount, it.currency)}</span></div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 pl-6 sm:pl-0 shrink-0">
-                        <select data-review-idx="${idx}" data-review-field="kind" class="input-field modern-select px-2.5 py-1.5 text-xs shrink-0">
-                            <option value="expense" ${it.kind === 'expense' ? 'selected' : ''}>Трата</option>
-                            <option value="deposit" ${it.kind === 'deposit' ? 'selected' : ''}>Отложил</option>
-                            <option value="income" ${it.kind === 'income' ? 'selected' : ''}>Доход / %</option>
-                        </select>
-                        <select data-review-idx="${idx}" data-review-field="category" class="input-field modern-select px-2.5 py-1.5 text-xs shrink-0 min-w-[125px] ${it.kind !== 'expense' ? 'opacity-40 pointer-events-none' : ''}">${catOpts}</select>
-                    </div>
-                </div>`;
-            }).join('');
-            updateReviewSum();
+            const listEl = document.getElementById('import-review-list');
+            if (!listEl) return;
+            listEl.innerHTML = pendingReviewItems.map((it, i) => `<div class="py-2.5 flex items-center gap-2.5 text-xs"><input type="checkbox" ${it.selected ? 'checked' : ''} onchange="pendingReviewItems[${i}].selected=this.checked;updateImportSelectedSummary()" class="w-4 h-4 rounded accent-brand shrink-0"><input type="text" value="${escapeHtml(it.title)}" onchange="pendingReviewItems[${i}].title=this.value" class="input-field flex-1 min-w-0 px-2.5 py-1.5 text-xs"><input type="number" step="0.01" value="${it.amount}" onchange="pendingReviewItems[${i}].amount=parseFloat(this.value)||0;updateImportSelectedSummary()" class="input-field w-24 px-2 py-1.5 text-xs font-semibold tabular-nums"><select onchange="pendingReviewItems[${i}].category=this.value" class="input-field modern-select px-2 py-1.5 text-xs">${EXPENSE_CATEGORIES.map(c => `<option value="${c.id}" ${c.id === it.category ? 'selected' : ''}>${c.label}</option>`).join('')}</select><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 ${it.dup ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">${it.dup ? 'Дубль' : 'Новая'}</span></div>`).join('');
+            updateImportSelectedSummary();
         }
-        function updateReviewSum() {
-            const el = document.getElementById('import-selected-summary');
-            if (el) el.textContent = `Выбрано: ${pendingReviewItems.filter(x => x.selected).length}`;
-        }
-        async function confirmImportReviewItems() {
+        function toggleAllReviewItems(checked) { pendingReviewItems.forEach(x => { x.selected = checked; }); renderImportReviewList(); }
+        function updateImportSelectedSummary() { const sel = pendingReviewItems.filter(x => x.selected && x.amount > 0); const el = document.getElementById('import-selected-summary'); if (el) el.textContent = `Выбрано: ${sel.length}`; }
+        function confirmImportReviewItems() {
             if (!requireVerifiedAccess()) return;
-            const sel = pendingReviewItems.filter(x => x.selected && Number.isFinite(x.amount) && x.amount > 0);
-            const now = Date.now();
-            const batchOps = [];
-            sel.forEach((it, i) => {
-                const id = generateId(it.kind === 'expense' ? 'ex' : 'op');
+            const chosen = pendingReviewItems.filter(x => x.selected && x.amount > 0);
+            if (!chosen.length) return showToast('Выберите записи', 'error');
+            let addedExp = 0, addedOps = 0;
+            const baseTs = Date.now();
+            chosen.forEach((it, idx) => {
                 if (it.kind === 'expense') {
-                    const ex = { id, createdAt: now + i, title: it.title, amount: Number(it.amount.toFixed(2)), currency: it.currency, category: it.category, wallet: 'card', date: it.date };
+                    const ex = { id: generateId('ex'), createdAt: baseTs + idx, title: it.title, amount: Number(it.amount.toFixed(2)), currency: it.currency, category: it.category || 'other', wallet: 'card', date: normalizeDateISO(it.date) };
                     state.expenses.push(ex);
+                    saveDocToCollection('expenses', ex);
                     learnCategoryRule(it.title, it.category);
-                    if (currentUser && fbDb) batchOps.push({ type: 'set', ref: fbDb.collection('users').doc(currentUser.uid).collection('expenses').doc(id), data: { ...ex, updatedAt: firebase.firestore.FieldValue.serverTimestamp() } });
+                    addedExp++;
                 } else {
-                    const op = { id, createdAt: now + i, type: it.kind, wallet: 'deposit', note: it.title, amount: Number(it.amount.toFixed(2)), currency: it.currency, date: it.date };
+                    const op = { id: generateId('op'), createdAt: baseTs + idx, type: it.kind, wallet: it.kind === 'deposit' ? 'deposit' : 'card', date: normalizeDateISO(it.date), amount: Number(it.amount.toFixed(2)), currency: it.currency, note: it.title };
                     state.operations.push(op);
-                    if (currentUser && fbDb) batchOps.push({ type: 'set', ref: fbDb.collection('users').doc(currentUser.uid).collection('operations').doc(id), data: { ...op, updatedAt: firebase.firestore.FieldValue.serverTimestamp() } });
+                    saveDocToCollection('operations', op);
+                    addedOps++;
                 }
             });
-            closeImportReviewModal();
-            saveState();
-            renderAll();
-            if (batchOps.length) {
-                markWriteStart();
-                try {
-                    await commitFirestoreBatches(batchOps);
-                    lastWriteFailed = false;
-                    markWriteSuccess();
-                } catch (err) {
-                    markWriteError(err, 'Ошибка импорта в облако');
-                    return;
-                }
-            }
-            showToast(`Сохранено: ${sel.length}`);
+            saveState(); closeImportReviewModal(); renderAll();
+            showToast(`Добавлено: ${addedExp} трат, ${addedOps} опер.`);
         }
         function triggerReceiptScan() {
-            const st = document.getElementById('receipt-status');
-            if (!RECEIPT_PROXY_URL) {
-                const msg = 'Распознавание чеков не настроено: укажите серверный адрес RECEIPT_PROXY_URL в коде';
-                if (st) { st.classList.remove('hidden'); st.textContent = msg; }
-                showToast('Прокси для чеков (RECEIPT_PROXY_URL) не настроен', 'error');
-                return;
-            }
-            if (!isVerifiedSession()) {
-                requireVerifiedAccess();
-                return;
-            }
+            if (!requireVerifiedAccess()) return;
             document.getElementById('receipt-file-input')?.click();
         }
-        async function prepareReceiptImage(file) {
-            if (file.size > MAX_RECEIPT_IMAGE_BYTES) throw new Error('Файл слишком большой (максимум 15 МБ)');
-            return new Promise((res, rej) => {
-                const img = new Image(), url = URL.createObjectURL(file);
-                img.onload = () => {
-                    try {
-                        const max = 1024;
-                        let { width, height } = img;
-                        if (width > max || height > max) {
-                            const k = max / Math.max(width, height);
-                            width = Math.round(width * k);
-                            height = Math.round(height * k);
-                        }
-                        const c = document.createElement('canvas');
-                        c.width = width; c.height = height;
-                        c.getContext('2d').drawImage(img, 0, 0, width, height);
-                        URL.revokeObjectURL(url);
-                        res({ mimeType: 'image/jpeg', base64Data: c.toDataURL('image/jpeg', 0.72).split(',')[1] || '' });
-                    } catch (err) { URL.revokeObjectURL(url); rej(err); }
-                };
-                img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Не удалось прочитать изображение')); };
-                img.src = url;
-            });
-        }
-        async function prepareReceiptPDF(file) {
-            if (file.size > MAX_RECEIPT_PDF_BYTES) throw new Error('PDF слишком большой (максимум 10 МБ)');
-            return new Promise((res, rej) => {
+        async function readImageFileAsCompressedBase64(file) {
+            return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = () => {
-                    const raw = String(reader.result || '');
-                    res({ mimeType: 'application/pdf', base64Data: raw.includes('base64,') ? raw.split('base64,')[1] : raw });
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxSide = 1600;
+                        let w = img.width, h = img.height;
+                        if (w > maxSide || h > maxSide) {
+                            if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+                            else { w = Math.round(w * maxSide / h); h = maxSide; }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w; canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                        resolve({ mimeType: 'image/jpeg', base64: dataUrl.split(',')[1] });
+                    };
+                    img.onerror = reject;
+                    img.src = reader.result;
                 };
-                reader.onerror = () => rej(new Error('Не удалось прочитать PDF'));
+                reader.onerror = reject;
                 reader.readAsDataURL(file);
             });
         }
-        async function handleReceiptUpload(e) {
-            const file = e.target.files?.[0];
-            e.target.value = '';
-            if (!file) return;
-            const st = document.getElementById('receipt-status');
-            if (!RECEIPT_PROXY_URL) {
-                const msg = 'Распознавание чеков не настроено: укажите RECEIPT_PROXY_URL';
-                if (st) { st.classList.remove('hidden'); st.textContent = msg; }
-                showToast(msg, 'error');
+        async function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+        async function handleReceiptUpload(event) {
+            if (!requireVerifiedAccess()) {
+                event.target.value = '';
                 return;
             }
-            if (!isVerifiedSession()) { requireVerifiedAccess(); return; }
-            const btn = document.getElementById('btn-scan-receipt');
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+            const isImage = /^image\//.test(file.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
+            if (!isPdf && !isImage) {
+                showToast('Поддерживаются только изображения и PDF чеки', 'error');
+                return;
+            }
+            const maxBytes = isPdf ? MAX_RECEIPT_PDF_BYTES : MAX_RECEIPT_IMAGE_BYTES;
+            if (file.size > maxBytes) {
+                showToast(isPdf ? 'PDF слишком большой (макс. 10 МБ)' : 'Файл слишком большой (макс. 15 МБ)', 'error');
+                return;
+            }
+            const statusEl = document.getElementById('receipt-status'), btn = document.getElementById('btn-scan-receipt');
+            statusEl?.classList.remove('hidden');
+            if (statusEl) statusEl.textContent = isPdf ? 'Распознаю PDF...' : 'Распознаю чек...';
             if (btn) btn.disabled = true;
-            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
-            if (st) { st.classList.remove('hidden'); st.textContent = isPdf ? 'Читаем и распознаём PDF...' : 'Сжимаем и распознаём...'; }
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 30000);
             try {
-                const { mimeType, base64Data } = isPdf ? await prepareReceiptPDF(file) : await prepareReceiptImage(file);
-                const imgHash = await computeImageHash(base64Data);
-                const cached = imgHash && ocrCache?.[imgHash];
-                if (cached && Array.isArray(cached.items) && cached.items.length) {
-                    if (st) st.textContent = `Из кэша (0 запросов к ИИ) · Строк: ${cached.items.length}`;
-                    openImportReviewModal(cached.items, `${file.name} · кэш`);
+                let mimeType = file.type || (isPdf ? 'application/pdf' : 'image/jpeg');
+                let base64Data = '';
+                if (isPdf) {
+                    mimeType = 'application/pdf';
+                    base64Data = await readFileAsBase64(file);
+                } else {
+                    const compressed = await readImageFileAsCompressedBase64(file);
+                    mimeType = compressed.mimeType;
+                    base64Data = compressed.base64;
+                }
+                const hash = await computeImageHash(base64Data);
+                if (hash && ocrCache[hash]?.items?.length) {
+                    openImportReviewModal(ocrCache[hash].items, `${file.name} (кэш)`);
+                    if (statusEl) statusEl.textContent = 'Найдено в кэше';
                     return;
                 }
-                const headers = { 'Content-Type': 'application/json' };
-                try {
-                    const token = await currentUser.getIdToken();
-                    if (token) headers['Authorization'] = `Bearer ${token}`;
-                } catch (_) {
-                    throw new Error('Не удалось получить токен авторизации — войдите заново');
+                if (!RECEIPT_PROXY_URL) {
+                    showToast('Распознавание чеков не настроено — добавьте трату вручную', 'error');
+                    if (statusEl) statusEl.textContent = 'Укажите RECEIPT_PROXY_URL для авто-сканирования чеков';
+                    return;
                 }
-                const r = await fetch(RECEIPT_PROXY_URL, {
+                const response = await fetch(RECEIPT_PROXY_URL, {
                     method: 'POST',
-                    headers,
-                    signal: controller.signal,
-                    body: JSON.stringify({
-                        mimeType,
-                        base64Data,
-                        prompt: 'Распознай чек или банковскую выписку (включая PDF) максимально точно. Верни строго JSON {"items":[{"kind":"expense|deposit|income","title":"","amount":0,"currency":"UAH","date":"' + getTodayISO() + '","category":"groceries|cafe|transport|housing|shopping|health|fun|other"}]}'
-                    })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mimeType, base64Data, today: getTodayISO() })
                 });
-                const rawText = await r.text();
-                let data = null;
-                try { data = JSON.parse(rawText); } catch (_) { data = null; }
-                if (!r.ok) throw new Error(`HTTP ${r.status}: ${data?.error || rawText.slice(0, 140)}`);
-                const txt = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').replace(/```json|```/gi, '').trim();
-                const jsonMatch = txt.match(/\{[\s\S]*\}/);
-                const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : txt);
-                const items = Array.isArray(parsed?.items) ? parsed.items : (parsed?.amount ? [parsed] : []);
-                if (!items.length) throw new Error('Не удалось найти позиции на чеке');
-                if (imgHash) saveOcrCacheEntry(imgHash, items);
-                if (st) st.textContent = `Распознано: ${items.length}`;
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                const items = Array.isArray(data?.items) ? data.items : [];
+                if (!items.length) throw new Error('Не удалось найти позиции в чеке');
+                if (hash) saveOcrCacheEntry(hash, items);
                 openImportReviewModal(items, file.name);
+                if (statusEl) statusEl.textContent = `Распознано позиций: ${items.length}`;
             } catch (err) {
-                if (st) st.textContent = 'Ошибка: ' + (err?.name === 'AbortError' ? 'Таймаут 30 сек' : (err?.message || err));
+                console.error(err);
+                showToast('Ошибка распознавания: ' + (err.message || err), 'error');
+                if (statusEl) statusEl.textContent = 'Ошибка распознавания';
             } finally {
-                clearTimeout(timeoutId);
                 if (btn) btn.disabled = false;
             }
         }
-        function syncSettingsInputs() {
-            const usd = document.getElementById('rate-usd');
-            const eur = document.getElementById('rate-eur');
-            if (usd) usd.value = state.rates.USD;
-            if (eur) eur.value = state.rates.EUR;
-            syncDepositCalcInputs();
+        async function fetchNBURates(silent = false, force = false) {
+            const now = Date.now(), updatedAt = Number(state.rates?.updatedAt || 0);
+            const statusEl = document.getElementById('nbu-rate-status');
+            if (!force && updatedAt && now - updatedAt < NBU_REFRESH_MS) {
+                if (statusEl) statusEl.textContent = `Курс НБУ от ${new Date(updatedAt).toLocaleString('ru-RU')}`;
+                return;
+            }
+            const btn = document.getElementById('btn-refresh-nbu');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json');
+                const rows = await res.json();
+                const usd = rows.find(r => r.cc === 'USD')?.rate, eur = rows.find(r => r.cc === 'EUR')?.rate;
+                if (usd && eur) {
+                    state.rates = { USD: Number(usd.toFixed(2)), EUR: Number(eur.toFixed(2)), UAH: 1, updatedAt: Date.now() };
+                    syncSettingsInputs(); saveState(); renderAll();
+                    if (statusEl) statusEl.textContent = `Курс НБУ обновлён: ${new Date(state.rates.updatedAt).toLocaleString('ru-RU')}`;
+                    if (!silent) showToast('Курсы НБУ обновлены');
+                }
+            } catch (_) {
+                if (statusEl && !statusEl.textContent) statusEl.textContent = 'Не удалось загрузить курс НБУ';
+                if (!silent) showToast('Не удалось загрузить курс НБУ', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
-        function openResetModal() { if (!requireVerifiedAccess()) return; document.getElementById('reset-modal')?.classList.replace('hidden', 'flex'); }
+        function openResetModal() {
+            if (!requireVerifiedAccess()) return;
+            document.getElementById('reset-modal')?.classList.replace('hidden', 'flex');
+        }
         function closeResetModal() { document.getElementById('reset-modal')?.classList.replace('flex', 'hidden'); }
         async function confirmReset() {
             if (!requireVerifiedAccess()) return;
-            const uid = currentUser?.uid;
-            const batchOps = [];
-            if (uid && fbDb) {
-                (state.operations || []).forEach(o => {
-                    if (o?.id) batchOps.push({ type: 'delete', ref: fbDb.collection('users').doc(uid).collection('operations').doc(o.id) });
-                });
-                (state.expenses || []).forEach(x => {
-                    if (x?.id) batchOps.push({ type: 'delete', ref: fbDb.collection('users').doc(uid).collection('expenses').doc(x.id) });
-                });
-                Object.keys(state.monthlyArchives || {}).forEach(ym => {
-                    batchOps.push({ type: 'delete', ref: fbDb.collection('users').doc(uid).collection('monthly_snapshots').doc(ym) });
-                });
-            }
-            state.operations = [];
-            state.expenses = [];
-            state.monthlyArchives = {};
-            state.lastOpenedMonth = getMonthPrefix();
-            state.dismissedMonthlyBannerFor = '';
+            const uid = currentUser.uid;
             closeResetModal();
-            saveState();
-            renderAll();
-            if (batchOps.length) {
-                markWriteStart();
-                try {
-                    await commitFirestoreBatches(batchOps);
-                    lastWriteFailed = false;
-                    markWriteSuccess();
-                } catch (err) {
-                    markWriteError(err, 'Не все записи удалось удалить в облаке');
-                    return;
-                }
-            }
-            showToast('Все операции, траты и архивы очищены');
-        }
-        async function fetchNBURates(manual = false, force = false) {
-            const statusEl = document.getElementById('nbu-rate-status');
-            const btn = document.getElementById('btn-refresh-nbu');
-            const lastUpdated = Number(state.rates?.updatedAt || 0);
-            if (!force && !manual && lastUpdated && (Date.now() - lastUpdated) < NBU_REFRESH_MS) {
-                if (statusEl && !statusEl.textContent) statusEl.textContent = `Кэш НБУ: $${state.rates.USD} / €${state.rates.EUR}`;
-                return;
-            }
-            if (btn) btn.disabled = true;
+            markWriteStart();
             try {
-                const r = await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json');
-                if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                const data = await r.json();
-                if (!Array.isArray(data)) throw new Error('Неверный формат ответа НБУ');
-                const usd = data.find(x => x.cc === 'USD');
-                const eur = data.find(x => x.cc === 'EUR');
-                if (!usd || !eur) throw new Error('Курсы USD/EUR не найдены');
-                state.rates.USD = Number(usd.rate.toFixed(2));
-                state.rates.EUR = Number(eur.rate.toFixed(2));
-                state.rates.updatedAt = Date.now();
-                syncSettingsInputs();
-                if (statusEl) statusEl.textContent = `НБУ на ${usd.exchangedate}: $${state.rates.USD} / €${state.rates.EUR}`;
+                if (fbDb) {
+                    const [opsSnap, expsSnap] = await Promise.all([
+                        fbDb.collection('users').doc(uid).collection('operations').get(),
+                        fbDb.collection('users').doc(uid).collection('expenses').get()
+                    ]);
+                    const delOps = [];
+                    opsSnap.forEach(doc => delOps.push({ type: 'delete', ref: doc.ref }));
+                    expsSnap.forEach(doc => delOps.push({ type: 'delete', ref: doc.ref }));
+                    await commitFirestoreBatches(delOps);
+                }
+                const g = createDefaultGoal();
+                const cur = state.currency || 'UAH';
+                state = {
+                    ...state,
+                    monthlyBudget: 0,
+                    monthlyBudgetCurrency: 'UAH',
+                    goal: { ...g },
+                    goals: [{ ...g }],
+                    activeGoalId: g.id,
+                    categoryRules: {},
+                    depositCalc: createDefaultDepositCalc(cur, state.depositCalc?.open),
+                    monthlyArchives: {},
+                    lastOpenedMonth: getMonthPrefix(),
+                    dismissedMonthlyBannerFor: '',
+                    expenseTemplates: [],
+                    operations: [],
+                    expenses: []
+                };
+                selectedWalletFilter = 'all';
+                showAllRecentOps = false;
+                expensesVisibleCount = EXPENSE_PAGE_SIZE;
                 saveStateLocalOnly();
-                if (isVerifiedSession() && fbDb && !isApplyingRemote && !pendingGuestData) syncStateToServer(false);
+                await syncStateToServer(false);
+                lastWriteFailed = false;
+                markWriteSuccess();
+                syncSettingsInputs();
+                renderTemplates();
                 renderAll();
-                if (manual) showToast('Курс НБУ обновлён');
+                showToast('Данные очищены');
             } catch (err) {
-                console.error('NBU fetch error:', err);
-                if (statusEl && !statusEl.textContent) statusEl.textContent = `Используется кэш: $${state.rates.USD} / €${state.rates.EUR}`;
-                if (manual) showToast('Ошибка обновления курса НБУ', 'error');
-            } finally {
-                if (btn) btn.disabled = false;
+                markWriteError(err, 'Ошибка при очистке данных');
             }
         }
-        function startNBUAutoRefresh() {
-            if (nbuIntervalId) clearInterval(nbuIntervalId);
-            fetchNBURates(false, false);
-            nbuIntervalId = setInterval(() => {
-                if (document.visibilityState === 'visible') fetchNBURates(false, true);
-            }, NBU_REFRESH_MS);
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') {
-                    updateMidnightDateDefault();
-                    fetchNBURates(false, false);
-                }
-            });
-            window.addEventListener('focus', updateMidnightDateDefault);
-        }
-
-        function closeAllCustomDropdowns() {
-            ['dd-cat', 'dd-period'].forEach(id => {
-                document.getElementById(`${id}-menu`)?.classList.add('hidden');
-                const chev = document.getElementById(`${id}-chevron`);
-                if (chev) chev.style.transform = 'rotate(0deg)';
-            });
+        function syncSettingsInputs() {
+            const usdEl = document.getElementById('rate-usd');
+            const eurEl = document.getElementById('rate-eur');
+            if (usdEl) usdEl.value = state.rates.USD;
+            if (eurEl) eurEl.value = state.rates.EUR;
+            const stEl = document.getElementById('nbu-rate-status');
+            if (stEl && state.rates?.updatedAt) stEl.textContent = `Курс НБУ от ${new Date(state.rates.updatedAt).toLocaleString('ru-RU')}`;
+            syncDepositCalcInputs();
         }
         function toggleCustomDropdown(id) {
             const menu = document.getElementById(`${id}-menu`);
             const chev = document.getElementById(`${id}-chevron`);
             if (!menu) return;
-            const willOpen = menu.classList.contains('hidden');
+            const isOpen = !menu.classList.contains('hidden');
             closeAllCustomDropdowns();
-            if (willOpen) {
+            if (!isOpen) {
                 menu.classList.remove('hidden');
                 if (chev) chev.style.transform = 'rotate(180deg)';
             }
         }
-        function renderFilterDropdownMenus() {
-            const curCat = document.getElementById('exp-filter-cat')?.value || 'all';
-            const catMenu = document.getElementById('dd-cat-menu');
-            const catLbl = document.getElementById('dd-cat-label');
-            if (catMenu) {
-                const items = [{ id: 'all', label: 'Все категории', color: '#94A3B8' }, ...EXPENSE_CATEGORIES];
-                catMenu.innerHTML = items.map(it => {
-                    const active = it.id === curCat;
-                    return `<button type="button" data-action="filter-cat" data-val="${escapeHtml(it.id)}" class="w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between gap-2 transition ${active ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60'}">
-                        <span class="inline-flex items-center gap-2.5 truncate">
-                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.color}"></span>
-                            <span>${escapeHtml(it.label)}</span>
-                        </span>
-                        ${active ? '<i data-lucide="check" class="w-3.5 h-3.5 text-brand shrink-0"></i>' : ''}
-                    </button>`;
-                }).join('');
-            }
-            if (catLbl) {
-                if (curCat === 'all') {
-                    catLbl.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span><span>Все категории</span>';
-                } else {
-                    const meta = getCatMeta(curCat);
-                    catLbl.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${meta.color}"></span><span>${escapeHtml(meta.label)}</span>`;
-                }
-            }
-            const curPeriod = document.getElementById('exp-filter-period')?.value || 'all';
-            const periodMenu = document.getElementById('dd-period-menu');
-            const periodLbl = document.getElementById('dd-period-label');
-            if (periodMenu) {
-                periodMenu.innerHTML = PERIOD_OPTIONS.map(it => {
-                    const active = it.id === curPeriod;
-                    return `<button type="button" data-action="filter-period" data-val="${escapeHtml(it.id)}" class="w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between gap-2 transition ${active ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60'}">
-                        <span class="inline-flex items-center gap-2.5 truncate">
-                            <i data-lucide="${it.icon}" class="w-3.5 h-3.5 ${active ? 'text-brand' : 'text-slate-400'} shrink-0"></i>
-                            <span>${escapeHtml(it.label)}</span>
-                        </span>
-                        ${active ? '<i data-lucide="check" class="w-3.5 h-3.5 text-brand shrink-0"></i>' : ''}
-                    </button>`;
-                }).join('');
-            }
-            if (periodLbl) {
-                const meta = PERIOD_OPTIONS.find(p => p.id === curPeriod) || PERIOD_OPTIONS[0];
-                periodLbl.innerHTML = `<i data-lucide="${meta.icon}" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span>${escapeHtml(meta.label)}</span>`;
-            }
-            if (window.lucide) lucide.createIcons();
+        function closeAllCustomDropdowns() {
+            ['dd-cat', 'dd-period'].forEach(id => {
+                document.getElementById(`${id}-menu`)?.classList.add('hidden');
+                const chev = document.getElementById(`${id}-chevron`);
+                if (chev) chev.style.transform = '';
+            });
         }
-        function selectFilterCategory(val) {
+        function selectCategoryFilter(val, label, color) {
             const inp = document.getElementById('exp-filter-cat');
             if (inp) inp.value = val;
-            resetExpensesPagination();
+            const lbl = document.getElementById('dd-cat-label');
+            if (lbl) {
+                const dot = color ? `<span class="w-2 h-2 rounded-full shrink-0" style="background:${color}"></span>` : '<span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>';
+                lbl.innerHTML = `${dot}<span class="truncate">${escapeHtml(label)}</span>`;
+            }
+            renderCategoryDropdownMenu();
             closeAllCustomDropdowns();
-            renderFilterDropdownMenus();
+            resetExpensesPagination();
             renderExpensesList();
         }
-        function selectFilterPeriod(val) {
+        function selectPeriodFilter(val, label, icon) {
             const inp = document.getElementById('exp-filter-period');
             if (inp) inp.value = val;
-            resetExpensesPagination();
+            const lbl = document.getElementById('dd-period-label');
+            if (lbl) lbl.innerHTML = `<i data-lucide="${icon || 'calendar-range'}" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span class="truncate">${escapeHtml(label)}</span>`;
+            renderPeriodDropdownMenu();
             closeAllCustomDropdowns();
-            renderFilterDropdownMenus();
+            resetExpensesPagination();
             renderExpensesList();
+            if (window.lucide) lucide.createIcons();
         }
-
+        function renderCategoryDropdownMenu() {
+            const menu = document.getElementById('dd-cat-menu');
+            if (!menu) return;
+            const cur = document.getElementById('exp-filter-cat')?.value || 'all';
+            const check = '<i data-lucide="check" class="w-3.5 h-3.5 text-brand shrink-0"></i>';
+            const allItem = `<button type="button" data-action="filter-cat" data-cat="all" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold flex items-center justify-between gap-2 transition ${cur === 'all' ? 'bg-blue-50/90 dark:bg-blue-500/15 text-brand' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'}"><span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-400"></span><span>Все категории</span></span>${cur === 'all' ? check : ''}</button>`;
+            const catItems = EXPENSE_CATEGORIES.map(c => `<button type="button" data-action="filter-cat" data-cat="${escapeHtml(c.id)}" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold flex items-center justify-between gap-2 transition ${cur === c.id ? 'bg-blue-50/90 dark:bg-blue-500/15 text-brand' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'}"><span class="inline-flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background:${c.color}"></span><span>${escapeHtml(c.label)}</span></span>${cur === c.id ? check : ''}</button>`).join('');
+            menu.innerHTML = allItem + catItems;
+            if (window.lucide) lucide.createIcons();
+        }
+        function renderPeriodDropdownMenu() {
+            const menu = document.getElementById('dd-period-menu');
+            if (!menu) return;
+            const cur = document.getElementById('exp-filter-period')?.value || 'all';
+            const check = '<i data-lucide="check" class="w-3.5 h-3.5 text-brand shrink-0"></i>';
+            menu.innerHTML = PERIOD_OPTIONS.map(p => `<button type="button" data-action="filter-period" data-period="${escapeHtml(p.id)}" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold flex items-center justify-between gap-2 transition ${cur === p.id ? 'bg-blue-50/90 dark:bg-blue-500/15 text-brand' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'}"><span class="inline-flex items-center gap-2"><i data-lucide="${p.icon}" class="w-3.5 h-3.5 text-slate-400"></i><span>${escapeHtml(p.label)}</span></span>${cur === p.id ? check : ''}</button>`).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+        function initCategorySelects() {
+            const editCat = document.getElementById('exp-edit-category');
+            if (editCat) editCat.innerHTML = EXPENSE_CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+            selectExpenseCurrency(state.currency || 'UAH');
+            selectExpenseWallet('card');
+            renderExpenseCategoryChips();
+            renderCategoryDropdownMenu();
+            renderPeriodDropdownMenu();
+        }
         const MODAL_CLOSERS = [
-            ['cloud-merge-modal', handleDiscardGuestData],
-            ['reset-modal', closeResetModal],
-            ['account-modal', closeAccountModal],
-            ['budget-modal', closeBudgetModal],
-            ['import-review-modal', closeImportReviewModal],
-            ['wallet-adjust-modal', closeWalletAdjustModal],
-            ['goal-modal', closeGoalModal],
+            ['exp-edit-modal', closeEditExpenseModal],
             ['op-modal', closeOpModal],
-            ['exp-edit-modal', closeEditExpenseModal]
+            ['transfer-modal', closeTransferModal],
+            ['goal-modal', closeGoalModal],
+            ['wallet-adjust-modal', closeWalletAdjustModal],
+            ['import-review-modal', closeImportReviewModal],
+            ['budget-modal', closeBudgetModal],
+            ['account-modal', closeAccountModal],
+            ['reset-modal', closeResetModal],
+            ['cloud-merge-modal', handleDiscardGuestData]
         ];
-        function bindGlobalListeners() {
-            document.addEventListener('click', (e) => {
-                if (!isVerifiedSession()) return;
-                if (!e.target.closest('#dd-cat-wrap') && !e.target.closest('#dd-period-wrap')) {
-                    closeAllCustomDropdowns();
+        document.addEventListener('click', e => {
+            if (!e.target.closest('#dd-cat-wrap') && !e.target.closest('#dd-period-wrap')) closeAllCustomDropdowns();
+            const actionEl = e.target.closest('[data-action]');
+            if (actionEl) {
+                const act = actionEl.dataset.action;
+                const id = actionEl.dataset.id || '';
+                if (act === 'select-exp-cat') return selectExpenseCategory(actionEl.dataset.cat || 'other');
+                if (act === 'filter-cat') {
+                    const cat = actionEl.dataset.cat || 'all';
+                    const meta = cat === 'all' ? { label: 'Все категории', color: '' } : getCatMeta(cat);
+                    return selectCategoryFilter(cat, meta.label, meta.color);
                 }
-                const actionBtn = e.target.closest('[data-action]');
-                if (actionBtn) {
-                    const action = actionBtn.dataset.action;
-                    const id = actionBtn.dataset.id || '';
-                    if (action === 'edit-expense') openEditExpenseModal(id);
-                    else if (action === 'delete-expense') deleteExpense(id);
-                    else if (action === 'repeat-expense') repeatExpense(id);
-                    else if (action === 'edit-op') openOpModal(id);
-                    else if (action === 'delete-op') deleteOperation(id);
-                    else if (action === 'select-goal') selectGoal(id);
-                    else if (action === 'apply-template') applyTemplate(id);
-                    else if (action === 'remove-template') removeTemplate(id);
-                    else if (action === 'select-exp-cat') selectExpenseCategory(actionBtn.dataset.cat || 'other');
-                    else if (action === 'filter-cat') selectFilterCategory(actionBtn.dataset.val || 'all');
-                    else if (action === 'filter-period') selectFilterPeriod(actionBtn.dataset.val || 'all');
-                    return;
+                if (act === 'filter-period') {
+                    const period = actionEl.dataset.period || 'all';
+                    const opt = PERIOD_OPTIONS.find(p => p.id === period) || PERIOD_OPTIONS[0];
+                    return selectPeriodFilter(opt.id, opt.label, opt.icon);
                 }
-                // Backdrop click closes modal (skip cloud-merge-modal so choice stays explicit)
-                for (const [modalId, closeFn] of MODAL_CLOSERS) {
-                    if (modalId === 'cloud-merge-modal') continue;
-                    const el = document.getElementById(modalId);
-                    if (el && !el.classList.contains('hidden') && e.target === el) {
-                        closeFn();
-                        break;
-                    }
-                }
-            });
-
-            document.addEventListener('change', (e) => {
-                if (!isVerifiedSession()) return;
-                const target = e.target;
-                if (!target.matches('[data-review-idx][data-review-field]')) return;
-                const idx = parseInt(target.dataset.reviewIdx, 10);
-                const field = target.dataset.reviewField;
-                if (!Number.isFinite(idx) || !pendingReviewItems[idx]) return;
-                if (field === 'selected') {
-                    pendingReviewItems[idx].selected = Boolean(target.checked);
-                    updateReviewSum();
-                } else if (field === 'kind') {
-                    pendingReviewItems[idx].kind = target.value;
-                    renderImportReviewList();
-                } else if (field === 'category') {
-                    pendingReviewItems[idx].category = target.value;
-                    if (target.value !== 'other') learnCategoryRule(pendingReviewItems[idx].title, target.value);
-                    saveState();
-                }
-            });
-
-            document.addEventListener('keydown', (e) => {
-                if (e.key !== 'Escape') return;
-                if (!isVerifiedSession()) return;
+                if (act === 'apply-template') return applyTemplate(id);
+                if (act === 'remove-template') return removeTemplate(id);
+                if (act === 'select-goal') return selectGoal(id);
+                if (act === 'edit-expense') return openEditExpenseModal(id);
+                if (act === 'repeat-expense') return repeatExpense(id);
+                if (act === 'delete-expense') return deleteExpense(id);
+                if (act === 'edit-op') return openOpModal(id);
+                if (act === 'delete-op') return deleteOperation(id);
+            }
+            for (const [modalId, closeFn] of MODAL_CLOSERS) {
+                if (modalId === 'cloud-merge-modal') continue;
+                const m = document.getElementById(modalId);
+                if (m && !m.classList.contains('hidden') && e.target === m) { closeFn(); break; }
+            }
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
                 closeAllCustomDropdowns();
                 for (const [modalId, closeFn] of MODAL_CLOSERS) {
                     if (modalId === 'cloud-merge-modal') continue;
-                    const el = document.getElementById(modalId);
-                    if (el && !el.classList.contains('hidden')) {
-                        closeFn();
-                        break;
-                    }
+                    const m = document.getElementById(modalId);
+                    if (m && !m.classList.contains('hidden')) { closeFn(); break; }
                 }
-            });
-
-            window.addEventListener('beforeunload', flushDepositCalcSave);
-        }
-
-        function initApp() {
+            }
+        });
+        window.addEventListener('beforeunload', () => {
+            flushDepositCalcSave();
+            if (verifyPollTimer) clearInterval(verifyPollTimer);
+            if (verifyCooldownTimer) clearInterval(verifyCooldownTimer);
+            if (nbuIntervalId) clearInterval(nbuIntervalId);
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                updateMidnightDateDefault();
+                fetchNBURates(true, false);
+            } else {
+                flushDepositCalcSave();
+            }
+        });
+        document.addEventListener('DOMContentLoaded', () => {
             loadState();
             applyTheme();
-            syncPrivacyUI();
             showAuthGateLoading();
-            const catOpts = EXPENSE_CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
-            document.getElementById('exp-edit-category').innerHTML = catOpts;
-            renderExpenseCategoryChips();
-            selectExpenseCurrency(state.currency || 'UAH');
-            selectExpenseWallet('card');
-            renderFilterDropdownMenus();
+            initCategorySelects();
+            syncSettingsInputs();
             lastDefaultTodayISO = getTodayISO();
             document.getElementById('exp-date').value = lastDefaultTodayISO;
-            syncSettingsInputs();
             renderTemplates();
-            bindGlobalListeners();
             switchTab('overview');
+            updateFirebaseUI();
             renderAll();
+            if (window.lucide) lucide.createIcons();
             initFirebase();
-            startNBUAutoRefresh();
-        }
-        document.addEventListener('DOMContentLoaded', initApp);
+            fetchNBURates(true, false);
+            nbuIntervalId = setInterval(() => fetchNBURates(true, false), 60 * 60 * 1000);
+        });
     </script>
 </body>
 </html>
