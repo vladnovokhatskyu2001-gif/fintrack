@@ -3473,7 +3473,7 @@
             const maxBytes = isPdf ? MAX_RECEIPT_PDF_BYTES : MAX_RECEIPT_IMAGE_BYTES;
             if (file.size > maxBytes) {
                 event.target.value = '';
-                return showToast(`Файл слишком большой (макс. ${isPdf ? '7' : '15'} МБ)`, 'error');
+                return showToast(`Файл слишком большой (макс. ${isPdf ? '7' : '10'} МБ)`, 'error');
             }
             const statusEl = document.getElementById('receipt-status'), btn = document.getElementById('btn-scan-receipt');
             if (btn) btn.disabled = true; statusEl.classList.remove('hidden'); statusEl.textContent = isPdf ? 'Конвертируем PDF...' : 'Сжимаем фото...';
@@ -3486,14 +3486,14 @@
                     return;
                 }
                 const idToken = await currentUser.getIdToken(true);
-                const validCats = EXPENSE_CATEGORIES.map(c => c.id).join(', ');
-                const prompt = `Проанализируй это изображение (${isPdf ? 'банковская выписка / PDF' : 'чек / скриншот'}). Извлеки ТОЛЬКО РАСХОДЫ (покупки/списания, игнорируй пополнения). Верни СТРОГО JSON без markdown:\n{"documentType":"receipt|statement","items":[{"title":"Магазин/название","amount":123.45,"currency":"UAH","category":"${validCats}","date":"YYYY-MM-DD"}]}\nЕсли это один чек из магазина — верни 1 итоговую запись (общую сумму чека). Если выписка — все расходные строки. Валюта: UAH, USD или EUR. Дата по умолчанию: ${getTodayISO()}.`;
-                const parts = [{ text: prompt }, ...images.map(data => ({ inline_data: { mime_type: 'image/jpeg', data } }))];
                 statusEl.textContent = 'Распознаём через прокси...';
+                const payload = isPdf
+                    ? { mimeType: 'application/pdf', base64Data: images[0] }
+                    : { mimeType: 'image/jpeg', base64Data: images[0] };
                 const res = await fetchWithTimeout(RECEIPT_PROXY_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
-                    body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1 } })
+                    body: JSON.stringify(payload)
                 }, 30000);
                 const rawBody = await res.text().catch(() => '');
                 let json = {};
@@ -3541,7 +3541,7 @@
             document.getElementById('import-review-modal')?.classList.replace('hidden', 'flex');
             if (window.lucide) lucide.createIcons();
         }
-        function closeImportReviewModal() { pendingReviewItems = []; document.getElementById('import-review-modal')?.classList.replace('flex', 'hidden'); }
+        function closeImportReviewModal() { pendingReviewItems = []; document.getElementById('import-review-modal')?.classList.replace('hidden', 'flex'); }
         function renderImportReviewList() {
             const listEl = document.getElementById('import-review-list'); if (!listEl) return;
             const catOpts = cur => EXPENSE_CATEGORIES.map(c => `<option value="${c.id}" ${c.id === cur ? 'selected' : ''}>${c.label}</option>`).join('');
