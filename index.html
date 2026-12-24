@@ -3464,12 +3464,6 @@
             syncImportSelectAllCheckbox();
             updateImportSummary();
         }
-        function updateImportSummary() {
-            const sel = pendingReviewItems.filter(x => x.checked);
-            const sum = sel.reduce((a, b) => a + convertAmount(b.amount, b.currency, state.currency), 0);
-            document.getElementById('import-selected-summary').textContent = `Выбрано: ${sel.length} · ${formatMoney(sum, state.currency)}`;
-            syncImportSelectAllCheckbox();
-        }
         async function handleReceiptUpload(event) {
             const file = event.target.files?.[0]; if (!file) return;
             if (!requireVerifiedAccess()) { event.target.value = ''; return; }
@@ -3491,21 +3485,25 @@
                     openImportReviewModal(ocrCache[hash].items, isPdf ? 'PDF (из кэша)' : 'Чек (из кэша)');
                     return;
                 }
-                const idToken = await currentUser.getIdToken();
+                const idToken = await currentUser.getIdToken(true);
                 const validCats = EXPENSE_CATEGORIES.map(c => c.id).join(', ');
                 const prompt = `Проанализируй это изображение (${isPdf ? 'банковская выписка / PDF' : 'чек / скриншот'}). Извлеки ТОЛЬКО РАСХОДЫ (покупки/списания, игнорируй пополнения). Верни СТРОГО JSON без markdown:\n{"documentType":"receipt|statement","items":[{"title":"Магазин/название","amount":123.45,"currency":"UAH","category":"${validCats}","date":"YYYY-MM-DD"}]}\nЕсли это один чек из магазина — верни 1 итоговую запись (общую сумму чека). Если выписка — все расходные строки. Валюта: UAH, USD или EUR. Дата по умолчанию: ${getTodayISO()}.`;
                 const parts = [{ text: prompt }, ...images.map(data => ({ inline_data: { mime_type: 'image/jpeg', data } }))];
                 statusEl.textContent = 'Распознаём через прокси...';
-                const res = await fetch(RECEIPT_PROXY_URL, {
+                const res = await fetchWithTimeout(RECEIPT_PROXY_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
-                    body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } })
-                });
-                const json = await res.json().catch(() => ({}));
-                if (!res.ok) throw new Error(json?.error?.message || `Ошибка сервера (${res.status})`);
+                    body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.1 } })
+                }, 30000);
+                const rawBody = await res.text().catch(() => '');
+                let json = {};
+                try { json = rawBody ? JSON.parse(rawBody) : {}; } catch (_) {}
+                if (!res.ok) {
+                    const serverMsg = json?.error?.message || (typeof json?.error === 'string' ? json.error : '') || rawBody.slice(0, 200);
+                    throw new Error(serverMsg || `Ошибка сервера (${res.status})`);
+                }
                 const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                let parsed = null;
-                try { parsed = JSON.parse(text.replace(/`{3}(?:json)?/g, '').trim()); } catch (_) { throw new Error('Не удалось разобрать JSON ответа'); }
+                const parsed = extractJsonObject(text);
                 const items = (Array.isArray(parsed?.items) ? parsed.items : [])
                     .map(it => ({
                         title: String(it.title || 'Покупка').trim(),
@@ -3519,7 +3517,7 @@
                 if (hash) saveOcrCacheEntry(hash, items);
                 openImportReviewModal(items, isPdf ? 'PDF' : 'Чек');
             } catch (err) {
-                showToast('Ошибка распознавания: ' + err.message, 'error');
+                showToast('Ошибка распознавания: ' + (err?.message || 'неизвестная ошибка'), 'error');
             } finally {
                 if (btn) btn.disabled = false;
                 statusEl.classList.add('hidden');
