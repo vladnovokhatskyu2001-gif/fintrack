@@ -407,25 +407,19 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <input type="file" id="receipt-file-input" accept="image/*,application/pdf,.pdf" onchange="handleReceiptUpload(event)" class="hidden">
                         <button type="button" onclick="triggerReceiptScan()" id="btn-scan-receipt" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-zinc-700 transition">Чек / PDF</button>
-                        <button type="button" onclick="toggleExpenseComposer()" class="px-4 py-2 rounded-xl bg-expense hover:bg-red-600 text-white text-xs font-semibold shadow-sm transition">+ Новая трата</button>
+                        <button type="button" onclick="toggleExpenseComposer()" class="px-3.5 py-2 rounded-xl bg-expense hover:bg-red-600 text-white text-xs font-semibold shadow-sm transition">+ Новая трата</button>
                     </div>
                 </div>
-
-                <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
-                    <div id="expense-templates-bar" class="flex items-center gap-1.5 shrink-0"></div>
-                    <button type="button" onclick="saveCurrentExpenseAsTemplate()" class="shrink-0 px-3 py-1 rounded-xl border border-dashed border-slate-300 dark:border-zinc-700 text-[11px] font-medium text-slate-600 dark:text-zinc-300 hover:border-brand hover:text-brand transition">+ В шаблон</button>
-                </div>
-
-                <div id="receipt-status" class="hidden px-3.5 py-2 rounded-xl text-xs bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800"></div>
-
-                <div id="expense-composer-panel" class="hidden mt-2 p-4 rounded-2xl bg-slate-50/90 dark:bg-zinc-900/70 border border-slate-200 dark:border-zinc-800 space-y-3.5 animate-fade">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-8 h-8 rounded-xl bg-red-50 dark:bg-red-500/15 text-expense flex items-center justify-center shrink-0">
+                <div id="receipt-status" class="hidden text-xs text-slate-500 dark:text-zinc-400"></div>
+                <div id="expense-templates-bar" class="flex flex-wrap gap-1.5 empty:hidden"></div>
+                <div id="expense-composer-panel" class="hidden mt-2 p-5 rounded-2xl bg-slate-50/90 dark:bg-zinc-900/70 border border-slate-200/90 dark:border-zinc-800 space-y-4 animate-fade">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-500/15 text-expense flex items-center justify-center shrink-0">
                                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                             </span>
                             <div>
-                                <div class="text-xs font-bold text-slate-900 dark:text-white">Новая трата</div>
+                                <div class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Новая трата</div>
                                 <div class="text-[11px] text-slate-500 dark:text-zinc-400">Автоматически спишется с выбранного счёта</div>
                             </div>
                         </div>
@@ -434,55 +428,66 @@
                         </button>
                     </div>
 
-                    <form id="expense-form" onsubmit="handleAddExpense(event)" class="space-y-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                            <div class="sm:col-span-6">
-                                <label class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400 mb-1">На что потратил</label>
-                                <input type="text" id="exp-title" required oninput="handleExpenseTitleInput()" placeholder="Например: АТБ, Кофе, Bolt..." class="input-field w-full px-3 py-2 text-sm">
+                    <form id="expense-form" onsubmit="handleAddExpense(event)" class="space-y-4">
+                        <input type="hidden" id="exp-currency" value="UAH">
+                        <input type="hidden" id="exp-category" value="groceries">
+                        <input type="hidden" id="exp-wallet" value="card">
+
+                        <!-- Ряд 1: На что + Сумма + Валюта -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                            <div class="md:col-span-6">
+                                <label class="block text-[11px] font-semibold text-slate-500 dark:text-zinc-400 mb-1.5">На что потратил</label>
+                                <input type="text" id="exp-title" required oninput="handleExpenseTitleInput()" placeholder="Например: АТБ, Кофе, Bolt..." class="input-field w-full px-3.5 py-2.5 text-sm font-medium">
                             </div>
-                            <div class="sm:col-span-4">
-                                <label class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400 mb-1">Сумма</label>
-                                <input type="number" id="exp-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field w-full px-3 py-2 text-sm font-semibold tabular-nums">
+                            <div class="md:col-span-3">
+                                <label class="block text-[11px] font-semibold text-slate-500 dark:text-zinc-400 mb-1.5">Сумма</label>
+                                <input type="number" id="exp-amount" step="0.01" min="0.01" required placeholder="0.00" class="input-field w-full px-3.5 py-2.5 text-sm font-extrabold tabular-nums">
                             </div>
-                            <div class="sm:col-span-2">
-                                <label class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400 mb-1">Валюта</label>
-                                <select id="exp-currency" class="input-field modern-select w-full px-2.5 py-2 text-sm font-medium">
-                                    <option value="UAH">UAH</option>
-                                    <option value="USD">USD</option>
-                                    <option value="EUR">EUR</option>
-                                </select>
+                            <div class="md:col-span-3">
+                                <label class="block text-[11px] font-semibold text-slate-500 dark:text-zinc-400 mb-1.5">Валюта</label>
+                                <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/65 dark:bg-zinc-800/80 border border-slate-200/80 dark:border-zinc-700/60">
+                                    <button type="button" data-exp-cur-btn="UAH" onclick="selectExpenseCurrency('UAH')" class="exp-cur-btn py-1.5 rounded-lg text-xs font-bold transition">₴</button>
+                                    <button type="button" data-exp-cur-btn="USD" onclick="selectExpenseCurrency('USD')" class="exp-cur-btn py-1.5 rounded-lg text-xs font-bold transition">$</button>
+                                    <button type="button" data-exp-cur-btn="EUR" onclick="selectExpenseCurrency('EUR')" class="exp-cur-btn py-1.5 rounded-lg text-xs font-bold transition">€</button>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div>
-                                <label class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400 mb-1">Категория</label>
-                                <select id="exp-category" onchange="markCategoryManual()" class="input-field modern-select w-full px-2.5 py-2 text-sm"></select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400 mb-1">Счёт списания</label>
-                                <select id="exp-wallet" class="input-field modern-select w-full px-2.5 py-2 text-sm">
-                                    <option value="card">Карта</option>
-                                    <option value="cash">Наличные</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-medium text-slate-600 dark:text-zinc-400 mb-1">Дата</label>
-                                <input type="date" id="exp-date" required class="input-field w-full min-w-0 max-w-full px-3 py-2 text-sm appearance-none">
-                            </div>
+                        <!-- Ряд 2: Категории в 1 клик -->
+                        <div class="space-y-1.5">
+                            <label class="block text-[11px] font-semibold text-slate-500 dark:text-zinc-400">Категория</label>
+                            <div id="exp-category-chips" class="flex flex-wrap gap-1.5"></div>
                         </div>
 
-                        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200/80 dark:border-zinc-800">
-                            <button type="button" onclick="toggleExpenseComposer()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-700 transition">Отмена</button>
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-expense hover:bg-red-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
-                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Добавить трату
-                            </button>
+                        <!-- Ряд 3: Счёт списания + Дата + Кнопки -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end pt-3 border-t border-slate-200/80 dark:border-zinc-800">
+                            <div class="md:col-span-4">
+                                <label class="block text-[11px] font-semibold text-slate-500 dark:text-zinc-400 mb-1.5">Счёт списания</label>
+                                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/65 dark:bg-zinc-800/80 border border-slate-200/80 dark:border-zinc-700/60">
+                                    <button type="button" data-exp-wallet-btn="card" onclick="selectExpenseWallet('card')" class="exp-wallet-btn py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                        <i data-lucide="credit-card" class="w-3.5 h-3.5"></i><span>Карта</span>
+                                    </button>
+                                    <button type="button" data-exp-wallet-btn="cash" onclick="selectExpenseWallet('cash')" class="exp-wallet-btn py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                        <i data-lucide="banknote" class="w-3.5 h-3.5"></i><span>Наличные</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-[11px] font-semibold text-slate-500 dark:text-zinc-400 mb-1.5">Дата</label>
+                                <input type="date" id="exp-date" required class="input-field w-full min-w-0 max-w-full px-3 py-2 text-xs font-medium appearance-none">
+                            </div>
+                            <div class="md:col-span-5 flex items-center justify-end gap-2">
+                                <button type="button" onclick="toggleExpenseComposer()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-700 transition">Отмена</button>
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-expense hover:bg-red-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Добавить трату
+                                </button>
+                            </div>
                         </div>
                     </form>
                 </div>
             </div>
 
-            <div class="card p-5">
+            <div class="card relative z-20 p-5">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
                     <div class="flex items-baseline gap-2">
                         <h3 class="text-sm font-bold">Лента по дням</h3>
@@ -504,7 +509,7 @@
                                 </span>
                                 <i data-lucide="chevron-down" id="dd-cat-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0"></i>
                             </button>
-                            <div id="dd-cat-menu" class="hidden absolute left-0 right-0 sm:right-auto sm:min-w-[210px] mt-1.5 p-1.5 rounded-2xl bg-white dark:bg-[#16161A] border border-slate-200/90 dark:border-zinc-800 shadow-xl shadow-slate-900/10 dark:shadow-black/50 z-30 max-h-72 overflow-y-auto animate-fade"></div>
+                            <div id="dd-cat-menu" class="hidden absolute left-0 right-0 sm:right-auto sm:min-w-[220px] mt-1.5 p-1.5 rounded-2xl bg-white dark:bg-[#16161A] border border-slate-200/90 dark:border-zinc-800 shadow-2xl shadow-slate-900/15 dark:shadow-black/60 z-50 max-h-80 overflow-y-auto animate-fade"></div>
                         </div>
 
                         <!-- Кастомный список: Период -->
@@ -517,7 +522,7 @@
                                 </span>
                                 <i data-lucide="chevron-down" id="dd-period-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0"></i>
                             </button>
-                            <div id="dd-period-menu" class="hidden absolute left-0 right-0 sm:left-auto sm:min-w-[180px] mt-1.5 p-1.5 rounded-2xl bg-white dark:bg-[#16161A] border border-slate-200/90 dark:border-zinc-800 shadow-xl shadow-slate-900/10 dark:shadow-black/50 z-30 animate-fade"></div>
+                            <div id="dd-period-menu" class="hidden absolute left-0 right-0 sm:left-auto sm:min-w-[180px] mt-1.5 p-1.5 rounded-2xl bg-white dark:bg-[#16161A] border border-slate-200/90 dark:border-zinc-800 shadow-2xl shadow-slate-900/15 dark:shadow-black/60 z-50 animate-fade"></div>
                         </div>
                     </div>
                 </div>
@@ -839,78 +844,154 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
     <script>
-        const STORAGE_KEY = 'fintrack_clean_v5_uah';
+        const STORAGE_KEY = 'fintrack_state_v4';
         const OCR_CACHE_KEY = 'fintrack_ocr_cache_v1';
-        const RECEIPT_PROXY_URL = 'https://fintrack-receipt.vladnovokhatskyu2001.workers.dev';
-        const NBU_REFRESH_MS = 60 * 60 * 1000;
+        const NBU_REFRESH_MS = 6 * 60 * 60 * 1000;
+        const RECEIPT_PROXY_URL = '';
         const FIREBASE_CONFIG = {
-            apiKey: "AIzaSyB4AbJkzUDiXdgrV4ZmBAq2-NuPynYuwjE",
-            authDomain: "fintrack-ccc99.firebaseapp.com",
-            projectId: "fintrack-ccc99",
-            storageBucket: "fintrack-ccc99.firebasestorage.app",
-            messagingSenderId: "949328471532",
-            appId: "1:949328471532:web:de45b1bcef0a3c09de8cc9",
-            measurementId: "G-WX6P3JC46C"
+            apiKey: '',
+            authDomain: '',
+            projectId: '',
+            storageBucket: '',
+            messagingSenderId: '',
+            appId: ''
         };
         const IS_FIREBASE_CONFIGURED = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
-        const CURRENCY_SYMBOLS = { USD: '$', EUR: '€', UAH: '₴' };
+        const CURRENCY_SYMBOLS = { UAH: '₴', USD: '$', EUR: '€' };
+        const MONTH_NAMES = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
         const WALLET_LABELS = { cash: 'Наличные', card: 'Карта', deposit: 'Отложено' };
         const WALLET_BADGES = {
             cash: 'bg-emerald-50 dark:bg-emerald-500/15 text-income',
             card: 'bg-blue-50 dark:bg-blue-500/15 text-brand',
             deposit: 'bg-amber-50 dark:bg-amber-500/15 text-payout'
         };
-        const MONTH_NAMES = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
         const EXPENSE_CATEGORIES = [
-            { id: 'groceries', label: 'Продукты', icon: 'shopping-cart', color: '#10B981' },
-            { id: 'cafe', label: 'Кафе и еда', icon: 'utensils', color: '#F59E0B' },
-            { id: 'transport', label: 'Транспорт', icon: 'car', color: '#2563EB' },
-            { id: 'housing', label: 'Жильё', icon: 'home', color: '#6366F1' },
-            { id: 'shopping', label: 'Покупки', icon: 'shopping-bag', color: '#EC4899' },
-            { id: 'health', label: 'Здоровье', icon: 'heart-pulse', color: '#EF4444' },
-            { id: 'fun', label: 'Развлечения', icon: 'gamepad-2', color: '#06B6D4' },
-            { id: 'other', label: 'Другое', icon: 'tag', color: '#64748B' }
+            { id: 'groceries', label: 'Продукты', color: '#10B981', icon: 'shopping-cart' },
+            { id: 'cafe', label: 'Кафе и еда', color: '#F59E0B', icon: 'coffee' },
+            { id: 'transport', label: 'Транспорт', color: '#2563EB', icon: 'car' },
+            { id: 'housing', label: 'Жильё', color: '#6366F1', icon: 'home' },
+            { id: 'shopping', label: 'Покупки', color: '#EC4899', icon: 'shopping-bag' },
+            { id: 'health', label: 'Здоровье', color: '#EF4444', icon: 'heart-pulse' },
+            { id: 'fun', label: 'Развлечения', color: '#06B6D4', icon: 'gamepad-2' },
+            { id: 'other', label: 'Другое', color: '#64748B', icon: 'tag' }
         ];
 
         let state = {
-            currency: 'UAH', chartCurrency: 'UAH', theme: 'light', privacyMode: false,
-            lastOpenedMonth: '', monthlyArchives: {}, dismissedMonthlyBannerFor: '',
-            monthlyBudget: 0, monthlyBudgetCurrency: 'UAH',
+            currency: 'UAH',
+            chartCurrency: 'UAH',
+            theme: 'light',
+            privacyMode: false,
+            monthlyBudget: 0,
+            monthlyBudgetCurrency: 'UAH',
             rates: { USD: 41.5, EUR: 45.0, UAH: 1, updatedAt: 0 },
-            goal: { title: 'Подушка безопасности', target: 400000, currency: 'UAH', linked: true, manualAmount: 0 },
+            goal: { id: 'goal_main', title: 'Подушка безопасности', target: 400000, currency: 'UAH', linked: true, manualAmount: 0 },
             goals: [{ id: 'goal_main', title: 'Подушка безопасности', target: 400000, currency: 'UAH', linked: true, manualAmount: 0 }],
             activeGoalId: 'goal_main',
             categoryRules: {},
             depositCalc: { open: false, amount: 0, rate: 0, months: 0, tax: true, currency: 'UAH' },
+            monthlyArchives: {},
+            lastOpenedMonth: '',
+            dismissedMonthlyBannerFor: '',
             expenseTemplates: [],
-            operations: [], expenses: []
+            operations: [],
+            expenses: []
         };
 
-        let overviewChart = null;
-        let expensesChart = null;
-        let fbAuth = null;
-        let fbDb = null;
-        let currentUser = null;
-        let unsubscribeSnapshot = null;
-        let unsubscribeOps = null;
-        let unsubscribeExps = null;
+        let ocrCache = {};
+        let fbAuth = null, fbDb = null, currentUser = null;
+        let unsubscribeSnapshot = null, unsubscribeOps = null, unsubscribeExps = null;
         let isApplyingRemote = false;
-        let modalAuthMode = 'login';
+        let overviewChart = null, expensesChart = null;
+        let selectedWalletFilter = 'all';
+        let showAllRecentOps = false;
         let isCategoryManual = false;
         let pendingReviewItems = [];
+        let modalAuthMode = 'login';
         let nbuIntervalId = null;
-        let showAllRecentOps = false;
-        let selectedWalletFilter = 'all';
-        let ocrCache = {};
 
         function getTodayISO() {
-            const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
-            const y = parts.find(p => p.type === 'year')?.value || '2026';
-            const m = parts.find(p => p.type === 'month')?.value || '12';
-            const d = parts.find(p => p.type === 'day')?.value || '24';
-            return `${y}-${m}-${d}`;
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function toggleExpenseComposer() {
+            const p = document.getElementById('expense-composer-panel');
+            p?.classList.toggle('hidden');
+            if (!p?.classList.contains('hidden')) {
+                selectExpenseCurrency(document.getElementById('exp-currency')?.value || state.currency || 'UAH');
+                selectExpenseWallet(document.getElementById('exp-wallet')?.value || 'card');
+                renderExpenseCategoryChips();
+                if (window.lucide) lucide.createIcons();
+                document.getElementById('exp-title')?.focus();
+            }
+        }
+        function markCategoryManual() { isCategoryManual = true; }
+        function selectExpenseCurrency(val) {
+            const c = ['UAH', 'USD', 'EUR'].includes(val) ? val : 'UAH';
+            const inp = document.getElementById('exp-currency');
+            if (inp) inp.value = c;
+            document.querySelectorAll('.exp-cur-btn').forEach(btn => {
+                const active = btn.dataset.expCurBtn === c;
+                btn.className = `exp-cur-btn py-1.5 rounded-lg text-xs font-bold transition ${active ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200'}`;
+            });
+        }
+        function selectExpenseWallet(val) {
+            const w = val === 'cash' ? 'cash' : 'card';
+            const inp = document.getElementById('exp-wallet');
+            if (inp) inp.value = w;
+            document.querySelectorAll('.exp-wallet-btn').forEach(btn => {
+                const active = btn.dataset.expWalletBtn === w;
+                const activeCls = w === 'cash'
+                    ? 'bg-white dark:bg-zinc-900 text-income shadow-sm'
+                    : 'bg-white dark:bg-zinc-900 text-brand shadow-sm';
+                btn.className = `exp-wallet-btn py-1.5 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition ${active ? activeCls : 'text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200'}`;
+            });
+        }
+        function selectExpenseCategory(catId) {
+            const inp = document.getElementById('exp-category');
+            if (inp) inp.value = catId;
+            isCategoryManual = true;
+            renderExpenseCategoryChips();
+        }
+        function renderExpenseCategoryChips() {
+            const wrap = document.getElementById('exp-category-chips');
+            if (!wrap) return;
+            const cur = document.getElementById('exp-category')?.value || 'groceries';
+            wrap.innerHTML = EXPENSE_CATEGORIES.map(c => {
+                const active = c.id === cur;
+                return `<button type="button" onclick="selectExpenseCategory('${c.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border ${active ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-sm' : 'bg-white dark:bg-zinc-800/80 text-slate-600 dark:text-zinc-300 border-slate-200 dark:border-zinc-700/70 hover:border-slate-300 dark:hover:border-zinc-600'}">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${c.color}"></span>
+                    <span>${c.label}</span>
+                </button>`;
+            }).join('');
+        }
+        function handleExpenseTitleInput() {
+            if (isCategoryManual) return;
+            const g = guessExpenseCategory(document.getElementById('exp-title')?.value || '');
+            if (g !== 'other') {
+                const inp = document.getElementById('exp-category');
+                if (inp) inp.value = g;
+                renderExpenseCategoryChips();
+            }
+        }
+        function renderTemplates() {
+            const bar = document.getElementById('expense-templates-bar'); if (!bar) return;
+            bar.innerHTML = (state.expenseTemplates || []).map(t => `<span class="inline-flex items-center rounded-xl bg-slate-100 dark:bg-zinc-900 overflow-hidden"><button type="button" onclick="applyTemplate('${t.id}')" class="px-2.5 py-1 text-[11px] font-semibold tabular-nums hover:bg-slate-200 dark:hover:bg-zinc-800">${escapeHtml(t.title)} ${escapeHtml(String(t.amount))} ${CURRENCY_SYMBOLS[t.currency || 'UAH'] || '₴'}</button><button type="button" onclick="removeTemplate('${t.id}')" class="px-1.5 py-1 text-[11px] text-slate-400 hover:text-expense hover:bg-slate-200 dark:hover:bg-zinc-800">×</button></span>`).join('');
+        }
+        function applyTemplate(id) {
+            const t = (state.expenseTemplates || []).find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('expense-composer-panel')?.classList.remove('hidden');
+            document.getElementById('exp-title').value = t.title;
+            document.getElementById('exp-amount').value = t.amount;
+            selectExpenseCurrency(['UAH','USD','EUR'].includes(t.currency) ? t.currency : 'UAH');
+            document.getElementById('exp-category').value = t.category;
+            isCategoryManual = true;
+            renderExpenseCategoryChips();
         }
         function normalizeWallet(w) { return ['cash', 'card', 'deposit'].includes(w) ? w : 'deposit'; }
         function getWalletBalance(wallet, cur = state.currency) {
@@ -1265,14 +1346,6 @@
         function toggleTheme() { state.theme = state.theme==='dark'?'light':'dark'; applyTheme(); saveState(); renderOverviewChart(); }
         function applyTheme() { document.documentElement.classList.toggle('dark', state.theme==='dark'); document.documentElement.classList.toggle('light', state.theme!=='dark'); }
         function togglePrivacyMode() { state.privacyMode = !state.privacyMode; document.getElementById('privacy-icon-eye')?.classList.toggle('hidden', state.privacyMode); document.getElementById('privacy-icon-eye-off')?.classList.toggle('hidden', !state.privacyMode); saveState(); renderAll(); }
-        function toggleExpenseComposer() { const p = document.getElementById('expense-composer-panel'); p?.classList.toggle('hidden'); if (!p?.classList.contains('hidden')) document.getElementById('exp-title')?.focus(); }
-        function markCategoryManual() { isCategoryManual = true; }
-        function handleExpenseTitleInput() { if (isCategoryManual) return; const g = guessExpenseCategory(document.getElementById('exp-title')?.value || ''); if (g !== 'other') document.getElementById('exp-category').value = g; }
-        function renderTemplates() {
-            const bar = document.getElementById('expense-templates-bar'); if (!bar) return;
-            bar.innerHTML = (state.expenseTemplates || []).map(t => `<span class="inline-flex items-center rounded-xl bg-slate-100 dark:bg-zinc-900 overflow-hidden"><button type="button" onclick="applyTemplate('${t.id}')" class="px-2.5 py-1 text-[11px] font-semibold tabular-nums hover:bg-slate-200 dark:hover:bg-zinc-800">${escapeHtml(t.title)} ${escapeHtml(String(t.amount))} ${CURRENCY_SYMBOLS[t.currency || 'UAH'] || '₴'}</button><button type="button" onclick="removeTemplate('${t.id}')" class="px-1.5 py-1 text-[11px] text-slate-400 hover:text-expense hover:bg-slate-200 dark:hover:bg-zinc-800">×</button></span>`).join('');
-        }
-        function applyTemplate(id) { const t = (state.expenseTemplates || []).find(x => x.id === id); if (!t) return; document.getElementById('expense-composer-panel')?.classList.remove('hidden'); document.getElementById('exp-title').value = t.title; document.getElementById('exp-amount').value = t.amount; document.getElementById('exp-currency').value = ['UAH','USD','EUR'].includes(t.currency) ? t.currency : 'UAH'; document.getElementById('exp-category').value = t.category; isCategoryManual = true; }
         function removeTemplate(id) { state.expenseTemplates = (state.expenseTemplates || []).filter(x => x.id !== id); saveState(); renderTemplates(); showToast('Шаблон удалён'); }
         function saveCurrentExpenseAsTemplate() { const title = document.getElementById('exp-title').value.trim(); const amount = parseFloat(document.getElementById('exp-amount').value); const currency = document.getElementById('exp-currency').value || 'UAH'; const category = document.getElementById('exp-category').value; if (!title || !amount) return showToast('Введите название и сумму', 'error'); state.expenseTemplates.push({ id: 't_'+Date.now(), title, amount, currency, category }); saveState(); renderTemplates(); showToast('Шаблон сохранён'); }
         function handleAddExpense(e) {
@@ -1646,7 +1719,10 @@
         window.onload = function() {
             loadState(); applyTheme(); checkMonthRollover();
             const catOpts = EXPENSE_CATEGORIES.map(c=>`<option value="${c.id}">${c.label}</option>`).join('');
-            document.getElementById('exp-category').innerHTML = catOpts; document.getElementById('exp-edit-category').innerHTML = catOpts;
+            document.getElementById('exp-edit-category').innerHTML = catOpts;
+            renderExpenseCategoryChips();
+            selectExpenseCurrency(state.currency || 'UAH');
+            selectExpenseWallet('card');
             renderFilterDropdownMenus();
             document.getElementById('exp-date').value = getTodayISO(); syncSettingsInputs(); renderTemplates(); switchTab('overview'); renderAll(); initFirebase(); startNBUAutoRefresh();
         };
